@@ -1,0 +1,90 @@
+# Company Brain — vault conventions
+#
+# This is a Company Brain vault: a tree of markdown notes that Velo's agents maintain
+# and anyone on the team can read, edit, or correct by hand. The librarian records what
+# the organization says as it is said; the dreamer wakes on a schedule and tidies what is
+# already here, writing what it found and what it left alone into ops/brain-health.md.
+# This file is the convention document. Edit it to change how the vault is organized.
+
+version: 1
+
+# ---------------------------------------------------------------------------
+# Structure — notes live in topic folders, nested as deep as the topic needs
+# ---------------------------------------------------------------------------
+#
+# Each folder means one specific thing. Pick by meaning, not by vague fit.
+#
+#   decisions/     a choice the org made, and why
+#   people/        people-facts: who owns what, DRIs, roles, hires, departures,
+#                  team moves, on-call rotations, review rosters
+#   ops/           how work gets done: runbooks, procedures, operational how-to,
+#                  incident records and postmortems, vendor and access facts
+#   policies/      rules and constraints ONLY: what is required, forbidden, or
+#                  needs approval. Steps to DO something are a runbook -> ops/.
+#                  Something that HAPPENED is an incident record -> ops/.
+#                  policies/ is not a catch-all for anything procedural.
+#   engineering/   how the systems work, one subfolder per area:
+#                  engineering/billing/, engineering/infra/
+#
+# Filenames are kebab-case and end in .md: decisions/drop-mongo.md. One topic per
+# note — a title needing "and" is usually two notes. Only .md files are indexed;
+# everything else in the tree is ignored.
+#
+# When a topic cluster outgrows a folder, deepen it rather than adding a parallel
+# sibling: engineering/billing/invoicing.md, not billing-invoicing/. Two folders
+# for one topic is the failure mode that makes a brain untrustworthy.
+
+# ---------------------------------------------------------------------------
+# Note anatomy — frontmatter, then the truth, then the history
+# ---------------------------------------------------------------------------
+#
+#   ---
+#   id: deploy-freeze-policy      # stable slug; other notes link it as [[deploy-freeze-policy]]
+#   title: Deploy freeze policy
+#   tags: [releases, policy]
+#   updated: 2026-08-18           # when this note was last written; not when the facts happened
+#   sources:                      # permalinks the text above rests on, newest first, max 10
+#     - https://acme.slack.com/archives/C0ENG/p1723987200000100
+#     - https://github.com/acme/api/pull/412
+#   ---
+#
+#   No deploys after 16:00 Friday, or during a freeze window announced in #eng.
+#   Hotfixes are exempt with an on-call approval.
+#
+#   ## Timeline
+#   - 2026-08-18: Extended the freeze to Fridays (Dana Kim, [#eng](https://acme.slack.com/archives/C0ENG/p1723987200000100)).
+#   - 2026-06-02: Policy first stated in the release review (Omer Levi, [acme/api#412](https://github.com/acme/api/pull/412)).
+#
+# The prose under the frontmatter is the TRUTH HEADER: what is true now, edited in
+# place when it changes. Under "## Timeline", dated entries are appended and never
+# rewritten — that history is the note's provenance.
+#
+# The six frontmatter keys, and no others: id, title, tags, updated, sources, and
+# status. "status: stub" is how YOU ask for a note to be written — commit a title
+# and a line with that key, and an agent fills it in when it finds the material,
+# clearing the key. Agents never add it. "updated" is the date of the last edit, not
+# of the facts; those dates live in the timeline.
+
+# ---------------------------------------------------------------------------
+# Write rules — the agents follow these; so should you
+# ---------------------------------------------------------------------------
+#
+# - Update, don't duplicate. A second note on a topic that already has one is a bug.
+# - People-facts belong in the brain: ownership, DRIs, hires and departures, role
+#   moves, rotations, deadlines. Staleness is fixed by a later update superseding
+#   the truth header — never by leaving the fact out in the first place.
+# - Every claim traces to something that was actually said. An agent records what a
+#   source stated and cites it; it never invents a fact, an attribution, a date, or
+#   a URL. A timeline entry links its source when the source carried a link — an
+#   assembled permalink looks checkable and is not, so none is written.
+# - Timeline entries are append-only. Correct the truth header; leave the history.
+# - Every write sets "updated" to the day it was made and prepends any new source
+#   URL to "sources", keeping the newest 10. Moving a note changes neither: a
+#   relocation confirms nothing about the facts inside it.
+# - Agents may RELOCATE a note to keep the tree tidy — when a note sits in a folder
+#   the conventions above assign elsewhere, it moves, keeping its content, its
+#   frontmatter id and its timeline, with the move recorded as a timeline entry.
+# - Removing knowledge is a human's call. An agent may correct a note or move it to
+#   a better address; it never takes one out of the brain. When the dreamer thinks two
+#   notes are really one, it opens a pull request rather than folding them itself —
+#   you accept it or close it.
