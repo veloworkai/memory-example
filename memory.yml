@@ -1,9 +1,9 @@
-# Company Brain — vault conventions
+# Memory — vault conventions
 #
-# This is a Company Brain vault: a tree of markdown notes that Velo's agents maintain
+# This is a Memory vault: a tree of markdown notes that Velo's agents maintain
 # and anyone on the team can read, edit, or correct by hand. The librarian records what
 # the organization says as it is said; the dreamer wakes on a schedule and tidies what is
-# already here, writing what it found and what it left alone into ops/brain-health.md.
+# already here, writing what it found and what it left alone into ops/memory-health.md.
 # This file is the convention document. Edit it to change how the vault is organized.
 
 version: 1
@@ -32,7 +32,7 @@ version: 1
 #
 # When a topic cluster outgrows a folder, deepen it rather than adding a parallel
 # sibling: engineering/billing/invoicing.md, not billing-invoicing/. Two folders
-# for one topic is the failure mode that makes a brain untrustworthy.
+# for one topic is the failure mode that makes a memory untrustworthy.
 
 # ---------------------------------------------------------------------------
 # Note anatomy — frontmatter, then the truth, then the history
@@ -70,7 +70,7 @@ version: 1
 # ---------------------------------------------------------------------------
 #
 # - Update, don't duplicate. A second note on a topic that already has one is a bug.
-# - People-facts belong in the brain: ownership, DRIs, hires and departures, role
+# - People-facts belong in the memory: ownership, DRIs, hires and departures, role
 #   moves, rotations, deadlines. Staleness is fixed by a later update superseding
 #   the truth header — never by leaving the fact out in the first place.
 # - Every claim traces to something that was actually said. An agent records what a
@@ -85,6 +85,6 @@ version: 1
 #   the conventions above assign elsewhere, it moves, keeping its content, its
 #   frontmatter id and its timeline, with the move recorded as a timeline entry.
 # - Removing knowledge is a human's call. An agent may correct a note or move it to
-#   a better address; it never takes one out of the brain. When the dreamer thinks two
+#   a better address; it never takes one out of the memory. When the dreamer thinks two
 #   notes are really one, it opens a pull request rather than folding them itself —
 #   you accept it or close it.

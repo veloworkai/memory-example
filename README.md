@@ -1,8 +1,8 @@
-> A mock Company Brain for the fictional company **Acme**: the Memory vault of [Velo](https://www.velowork.io)'s local and demo environment (`pnpm db:seed`). Everything in it is invented.
+> A mock Memory for the fictional company **Acme**: the Memory vault of [Velo](https://www.velowork.io)'s local and demo environment (`pnpm db:seed`). Everything in it is invented.
 
-# Company Brain
+# Memory
 
-This repository is your company brain: a growing set of markdown notes about how your
+This repository is your memory: a growing set of markdown notes about how your
 organization actually works — decisions and the reasoning behind them, who owns
 what, how the systems fit together, the runbooks and the rules.
 
@@ -11,7 +11,7 @@ and tickets, and record the durable facts here — each one with its provenance,
 every claim can be traced back to who said it, where, and when. A second agent wakes
 on a schedule and tends what is already here: it fills the notes you asked for, fixes
 links that point nowhere, and writes what it did and what it left for you into
-`ops/brain-health.md` — an ordinary note you can read like any other. Nothing lands
+`ops/memory-health.md` — an ordinary note you can read like any other. Nothing lands
 without a commit, and the commit message names the source.
 
 **Your notes live here and nowhere else.** Velo stores nothing about them — not
@@ -25,7 +25,7 @@ Delete the notes and Velo has nothing left to show.
 rewrite one, add your own. The agents update notes in place and append to their
 timelines; they do not revert your changes. They may relocate a note when it is
 filed in the wrong folder — same note, same history, better address — but removing
-knowledge from the brain is a human's call: when two notes look like one topic, you
+knowledge from the memory is a human's call: when two notes look like one topic, you
 get a pull request to accept or close, never a deletion. If something here is wrong,
 fixing it is the right move.
 
@@ -59,6 +59,6 @@ repository, because Obsidian writes its own on first open and it is per-person
 workspace state rather than anything about your knowledge. Add it to your
 `.gitignore` if you would rather it stayed out of your commits.
 
-`brain.yml` beside this file is the full convention document: note anatomy, the
+`memory.yml` beside this file is the full convention document: note anatomy, the
 frontmatter fields, and the rules the agents write by. Edit it to change how the
 vault is organized.

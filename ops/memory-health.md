@@ -1,7 +1,7 @@
 ---
-id: brain-health
-title: Brain health
-tags: [ops, brain]
+id: memory-health
+title: Memory health
+tags: [ops, memory]
 updated: 2026-11-01
 ---
 The vault has 52 knowledge notes. Last maintenance pass: 2026-11-01.
