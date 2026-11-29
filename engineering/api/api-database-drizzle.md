@@ -1,0 +1,20 @@
+---
+id: api-database-drizzle
+title: "API database layer (Drizzle)"
+tags: [api, database, drizzle, testing]
+updated: 2026-11-29
+sources:
+  - https://github.com/veloworkai/velo/pull/239
+---
+Schema: one file per domain in `packages/api/src/shared/modules/db/schema/`, plus `relations.ts`. It is identical to the former Prisma-built database. The 57 Prisma migrations are squashed into one baseline, `packages/api/drizzle/20261127000000_baseline`, which also seeds the `connectors` and `org_tiers` catalogues.
+
+Upgrading an existing database: `db:migrate:deploy` (`migrate.main.ts`) adopts a Prisma-built database only if it is at `20261125120000_agent_created_by_run_triggered_by` with no failed migration. It records the baseline as applied without running it and logs `Adopted a Prisma-built database: recorded 20261127000000_baseline as applied`. A database short of that is refused. On-prem installs must be on the last Prisma release first (`docs/infrastructure-on-prem.md`); on-prem runs Postgres 16.
+
+Behaviours to know: dates passed into raw SQL are always sent as UTC. A dropped idle database connection is logged and replaced instead of crashing the process. A tool that returns `null` gets an audit row with a JSON `null` result. The runs-table text filter treats `%`, `_` and `\` literally. An update or delete on a missing row still fails, but in a few race-only paths that is now a 404 or quiet success instead of a 500. The demo reseed 120 s timeout is per statement, not per transaction, because Postgres 16 has no whole-transaction timeout. The API image no longer installs `openssl`.
+
+Tests run against a real Postgres, not mocks: PGlite in process by default, emptied between tests. With `TEST_DATABASE_URL` set, the same suite runs on a real server through the production driver.
+
+Why: [[move-api-from-prisma-to-drizzle]].
+
+## Timeline
+- 2026-11-29: Created from the PR description (shahafa, [veloworkai/velo#239](https://github.com/veloworkai/velo/pull/239)).
