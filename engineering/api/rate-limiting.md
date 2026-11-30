@@ -4,12 +4,14 @@ title: "API rate limiting"
 tags: [api, architecture]
 updated: 2026-11-30
 sources:
+  - https://github.com/veloworkai/velo/pull/245
   - https://github.com/acme/api/pull/922
 ---
 Public endpoints are limited per API key: 100 requests per 10 seconds, 5,000 per hour. Search is stricter at 10 per 10 seconds. A limited request gets 429 with `Retry-After`. Owner: [[dana-k]].
 
-Separately, veloworkai/velo has a per-person sustained limit on its own API. Proposed in veloworkai/velo#245 (open when recorded): raise it from 1,200 to 6,000 requests per 10 minutes, because one Runs tab polling a live run already used about 900 of the old limit and a second tab locked the person out.
+Separately, veloworkai/velo has a per-person sustained limit on its own API: 6,000 requests per 10 minutes, raised from 1,200 in veloworkai/velo#245 (merged). Reason: one Runs tab polling a live run already used about 900 of the old limit, so a second tab locked the person out.
 
 ## Timeline
 - 2026-10-11: Search endpoint limit added; review asked for a cap on retries (Dana K, PR #922).
 - 2026-11-30: Noted the per-person limit change proposed from 1,200 to 6,000 requests per 10 minutes (shahafa, veloworkai/velo#245, a PR description, no URL given).
+- 2026-11-30: PR merged, so the per-person limit is now 6,000 requests per 10 minutes (shahafa, [veloworkai/velo#245](https://github.com/veloworkai/velo/pull/245)).
