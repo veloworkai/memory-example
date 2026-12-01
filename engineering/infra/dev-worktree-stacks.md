@@ -4,11 +4,13 @@ title: "Dev Worktree Stacks"
 tags: [infra, dev-environment, tooling]
 updated: 2026-12-01
 sources:
+  - https://github.com/veloworkai/velo/pull/236
+  - https://github.com/veloworkai/velo/pull/234
   - https://github.com/veloworkai/velo/pull/248#discussion_r4751220325
   - https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
   - https://github.com/veloworkai/velo/pull/248
 ---
-Proposed in veloworkai/velo PR #248 (open when written; update once merged): a git worktree can run the whole Velo app beside the main checkout, each on its own ports with its own Postgres and Temporal. It supersedes the earlier PRs #234 and #236. `pnpm dev` still runs the app as before.
+Proposed in veloworkai/velo PR #248 (open when written; update once merged): a git worktree can run the whole Velo app beside the main checkout, each on its own ports with its own Postgres and Temporal. It supersedes the earlier PRs #234 (`pnpm dev:env`, a whole compose stack per checkout, by shahafa) and #236 (`pnpm wt`, worktrees sharing the main checkout's compose stack, by Nikita Turov), both of which were closed without merging on 2026-12-01 after #236 noted they overlapped and only one should merge. `pnpm dev` still runs the app as before.
 
 **Two commands, split on purpose.**
 - `pnpm wt new | ls | rm` manages worktrees: the checkout and its env files. It never touches containers. A new branch starts from `--base` (default `origin/main`) at `<main>.worktrees/<branch>`.
@@ -31,3 +33,4 @@ Proposed in veloworkai/velo PR #248 (open when written; update once merged): a g
 - 2026-12-01: Later pushes moved the tunnel from `pnpm wt tunnel` to `pnpm stack tunnel`, added `before`/`after` hooks for both tools, made `wt rm` refuse a worktree that still has a stack instead of running `stack rm` itself, and made hooks read from the current checkout then the main one (Nikita Turov, [compare b0ca0b3...d42fed9](https://github.com/veloworkai/velo/compare/b0ca0b35c727cb103a3a81651cc0c7ced883a978...d42fed9ffb4136412190f7185ca646d0fc86f6f1)).
 - 2026-12-01: Push 9243154 made `wt rm` check for uncommitted changes before any `beforeRm` hook runs, after review found that the old order dropped the worktree's database before git refused a dirty removal; checked on a throwaway worktree: the dirty removal was refused and the hook never ran (Nikita Turov, [veloworkai/velo#248 inline thread](https://github.com/veloworkai/velo/pull/248#discussion_r4751220325)).
 - 2026-12-01: Same push made `pnpm stack rm` refuse the main checkout, since its containers hold every worktree's Infisical (Nikita Turov, [veloworkai/velo#248 comment](https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774)).
+- 2026-12-01: PRs #234 and #236 were closed without merging; #248 replaces both ("Built from #234 and #236; replaces both"). #236 had noted that the two overlapped (same package scripts `studio`/`tunnel`/`docker:build`, `vite.config.ts`, docs, separate slot records) so only one should merge (Nikita Turov, shahafa; [veloworkai/velo#234](https://github.com/veloworkai/velo/pull/234), [veloworkai/velo#236](https://github.com/veloworkai/velo/pull/236)).
