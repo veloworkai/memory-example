@@ -2,14 +2,14 @@
 id: runbook-enable-platform-api
 title: "Runbook: enable the Platform API on a deployment"
 tags: [ops, runbook, auth, mcp]
-updated: 2026-12-01
+updated: 2026-12-02
 sources:
   - https://github.com/veloworkai/velo/commit/0b895484c2849abe8fe5c8e726e68cb15cca10af
   - https://github.com/veloworkai/velo/pull/252
 ---
-What must be configured before the Platform API ([[platform-api]]) works end to end, as listed in veloworkai/velo#252 (open on 2026-12-01; the author had not yet tried a call with a real key or OAuth token, which needs this setup).
+What must be configured before the Platform API ([[platform-api]]) works end to end, as listed in veloworkai/velo#252 (merged into `main` on 2026-12-02; the author had not yet tried a call with a real key or OAuth token, which needs this setup).
 
-Order matters: deploy veloworkai/velo#252 before adding `widgets:api-keys:manage` to the production admin role. Without the sign-in cookie fix in that PR, the added permission makes an admin's session cookie exceed the browser limit and admins can no longer sign in ([[auth-session-cookie-size]]). Everyone signs in once more after that deploy, because existing sessions are in the old cookie format.
+Order matters: #252 asked for it to be deployed before adding `widgets:api-keys:manage` to the production admin role. Without the sign-in cookie fix in that PR, the added permission makes an admin's session cookie exceed the browser limit and admins can no longer sign in ([[auth-session-cookie-size]]). Everyone signs in once more after that deploy, because existing sessions are in the old cookie format. (conflicting reports — see timeline: PR #253 said the Admin role had already gained `widgets:*:manage` permissions in staging and production on 2026-12-01, so check which environments already have the permission before relying on this order.)
 
 WorkOS dashboard:
 1. Turn on API Keys for the environment.
@@ -27,3 +27,4 @@ Try it: create a key in Settings › API keys, then `curl -H "Authorization: Bea
 ## Timeline
 - 2026-12-01: Setup steps listed in the PR description (Shahaf Shaked, [veloworkai/velo#252](https://github.com/veloworkai/velo/pull/252), PR still open).
 - 2026-12-01: Added the deploy-order requirement (deploy the PR before granting `widgets:api-keys:manage` to the production admin role) from the PR description (Shahaf Shaked, [veloworkai/velo#252](https://github.com/veloworkai/velo/pull/252), PR still open).
+- 2026-12-02: PR #252 was merged into `main` with the setup steps and the deploy-order note unchanged in its description; the call with a real key or OAuth token was still listed as not yet tried (shahafa, [veloworkai/velo#252](https://github.com/veloworkai/velo/pull/252)). The same day PR #253's description said the Admin role already gained three `widgets:*:manage` permissions in staging and production on 2026-12-01, which disagrees with the deploy-order advice (Nikita Turov, [veloworkai/velo#253](https://github.com/veloworkai/velo/pull/253)). Not resolved here.
