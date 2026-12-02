@@ -2,8 +2,9 @@
 id: dev-worktree-gotchas
 title: "Dev Worktree Gotchas"
 tags: [infra, dev-environment, gotcha]
-updated: 2026-12-01
+updated: 2026-12-02
 sources:
+  - https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
   - https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
   - https://github.com/veloworkai/velo/pull/248
 ---
@@ -13,9 +14,10 @@ Gotchas for the worktree stacks proposed in veloworkai/velo PR #248 (open when w
 - **Edit `.env.local`, not `.env`, for per-checkout values.** `.env.local` wins over `.env`, and `pnpm env:pull` rewrites `.env` but never `.env.local`. `pnpm infisical:bootstrap` now writes the Infisical credentials to `.env.local`; credentials an earlier run left in `.env` keep working.
 - **A worktree removed outside `pnpm wt rm`** (`git worktree remove`, `rm -rf`, Claude Code's own cleanup) leaves its compose project and agent image behind. Nothing lists them yet.
 - **`pnpm stack rm` does not remove agent containers** that a killed dev left behind: a copied database names the main checkout's containers, so removing by handle would be unsafe.
-- **WorkOS sign-in from a worktree** needs `http://localhost:*/callback` (or the worktree's own port) in the WorkOS environment's redirect URIs. The PR said it was not added yet. Without it, sign-in bounces to `error.workos.com/redirect-uri-invalid`. A coding agent should tell the person and not change WorkOS itself. The per-checkout `WORKOS_REDIRECT_URI` written to the env files is read by `@workos-inc/authkit-react-router` from `process.env`, which the react-router Vite plugin fills from the `.env*` files, including `.env.development.local` (the PR author's statement; an automated review could not find a reader in the repo). Sign-in on a worktree port was still untested.
+- **WorkOS sign-in from a worktree** needs `http://localhost:*/callback` (or the worktree's own port) in the WorkOS environment's redirect URIs. The PR said it was not added yet. Without it, sign-in bounces to `error.workos.com/redirect-uri-invalid`. A coding agent should tell the person and not change WorkOS itself. The per-checkout `WORKOS_REDIRECT_URI` written to the env files is read by `@workos-inc/authkit-react-router` from `process.env`, which the react-router Vite plugin fills from the `.env*` files, including `.env.development.local` (the PR author's statement; an automated review could not find a reader in the repo). The author's later comment on the `WORKOS_REDIRECT_URI` point reads "tested - works" with no detail, so whether the redirect-URI allowlist above was resolved is not confirmed (the comment was edited after first posting; the first version said sign-in on a worktree port was still untested).
 - **Only one checkout at a time can run the opt-in GreenMail server** (SMTPS must be on 465).
 
 ## Timeline
 - 2026-12-01: Gotchas listed in the PR's "Notes for reviewers" and in the dev-worktree skill (Nikita Turov, [veloworkai/velo#248](https://github.com/veloworkai/velo/pull/248)).
 - 2026-12-01: Author replied to a review finding that `WORKOS_REDIRECT_URI` looked unread: the auth library reads it from `process.env`, filled from the `.env*` files; sign-in on a worktree port is still untested (Nikita Turov, [veloworkai/velo#248 comment](https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774)).
+- 2026-12-02: In the reply to the next review round the author wrote of the `WORKOS_REDIRECT_URI` finding "tested - works"; the comment was first posted saying it was still untested and was edited shortly after (Nikita Turov, [veloworkai/velo#248 comment](https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317)).
