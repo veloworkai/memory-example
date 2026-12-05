@@ -1,0 +1,21 @@
+---
+id: agent-spend-limit
+title: "Agent monthly spend limit and how a wake is refused"
+tags: [billing, architecture, agents, gotcha]
+updated: 2026-12-05
+sources:
+  - https://github.com/veloworkai/velo/pull/258
+---
+Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a nullable `double precision`, in USD per UTC calendar month. Null means no limit. Spend is the agent's summed `total_cost_usd` (opencode's own estimate) for the month, derived by `AgentSpendService` over its run rows and never stored. Exceeded means at or past the limit (`spentUsd >= limitUsd`). This sits beside the plan's monthly run limit ([[plan-resolution]]); the code for both is under `packages/api/src/tiers/` in veloworkai/velo.
+
+**How a wake is refused.** `RunLimitsService.check` asks the plan's run limit first (a spent plan stops every agent, so it is the one to fix first) and then the agent's spend. It runs at dispatch, on retry, on a person's message and in `prepareTurn`. A retry or a message is refused with a 409. A refused wake is recorded by `recordRefusal` as a failed run with `durationMs: 0` and `subtype: 'spend_limit_exceeded'` (the plan's refusal is `quota_exceeded`). Refused rows count toward neither run totals nor spend. The agent stays enabled, the run restarts on its next trigger once the limit allows, and the limit resets at the start of the next UTC month. `isRefusedRunSubtype` and `REFUSED_RUN_SUBTYPES` in `@velo/shared` are the one list of refusal subtypes. The orchestrator, failed-answer attribution and the run timeline all read it.
+
+**Gotcha: a run can go over its limit by at most the query it was in.** The limit is checked before work, never mid-query. `decideQuery` also checks spend after every query (the transcript is drained first, so the sum includes that query). A spent agent's move is handed off to the next wake, `prepareTurn` refuses that wake, and the run fails on that node with its session kept. A spent agent gets no linger waiting for a person's next message.
+
+**Where it is set.**
+- A builder-authored agent: the builder's Spend limit row (above Web pages), or `monthlySpendLimitUsd` on create and update. Deploy is held while the amount doesn't parse.
+- System agents are capped too, through Settings: Memory › Collecting (the Librarian, `memory.collectingSpendLimit`), Memory › Dreaming (the Dreamer, `memory.tidySpendLimit`) and Runs › Watch (the Steward, `runs.watchSpendLimit`). These go through the `agent_spend_limit` settings store onto the anchor row's column. Setting a limit on a feature never turned on creates its anchor row, disabled. `PATCH /agents/:id` on a system agent accepts `enabled` and `monthlySpendLimitUsd`. Watch's first turn-on leaves an edited spend limit for Save.
+- Read it with the platform API's `get_agent_spend` ([[platform-api]]).
+
+## Timeline
+- 2026-12-05: Per-agent monthly spend limit added: the column, the gates, the between-query check, the refusal subtype, Settings rows for the Librarian, Dreamer and Steward, the builder row and `get_agent_spend` (shahafa, [veloworkai/velo#258](https://github.com/veloworkai/velo/pull/258), merged).

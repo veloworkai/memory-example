@@ -2,7 +2,7 @@
 id: connector-catalog
 title: "Connector catalog: categories, coming-soon rows and the /connectors fallback"
 tags: [connectors, frontend, api, catalog]
-updated: 2026-12-03
+updated: 2026-12-05
 sources:
   - https://github.com/veloworkai/velo/pull/254
 ---
@@ -12,13 +12,14 @@ A coming-soon connector is only a seeded row (`marketplace_status` `COMING_SOON`
 
 Shelves are the `ConnectorCategory` union in `packages/shared/src/types/connectors.ts`, with labels in `packages/frontend/app/connectors/utils/categoryLabel.ts`.
 
-Proposed in veloworkai/velo#254, open and not merged when this was recorded, so treat it as pending:
+Merged in veloworkai/velo#254 (2026-12-05):
 - Six coming-soon rows: Onshape (CAD), NetSuite (ERP), SAP (ERP), Dropbox (Docs), Morning (Finance), HubSpot (CRM).
-- `pdm` stops being a category and SolidWorks PDM moves to PLM, because a PDM is a PLM to the person picking a connector.
-- SUMIT moves from ERP to a new Finance shelf, beside Morning, because it is an invoicing and payments platform.
-- The union drops `pdm` and gains `cad` and `finance`.
+- `pdm` is no longer a category and SolidWorks PDM is on the PLM shelf, because a PDM is a PLM to the person picking a connector.
+- SUMIT moved from ERP to a new Finance shelf, beside Morning, because it is an invoicing and payments platform.
+- The union dropped `pdm` and gained `cad` and `finance`.
 
 Gotcha: no test links the DB's `category` values to the `ConnectorCategory` union. A typo in a future migration would render as "Other" in the filter bar with nothing failing. A real test needs the union derived from a runtime array in `@velo/shared`, which is a type refactor.
 
 ## Timeline
 - 2026-12-03: Recorded the catalogue mechanics, the `GET /connectors` fallback for unknown slugs, and the no-test gotcha. Also recorded the proposed six coming-soon rows and the PDM to PLM and SUMIT to Finance re-shelving, still pending merge (tomer-codo, [veloworkai/velo#254](https://github.com/veloworkai/velo/pull/254)).
+- 2026-12-05: PR #254 was merged into `main`, so the six coming-soon rows and the re-shelving are in place, no longer pending. The PR author was tomer-codo and it was merged by shahafa; the reviewer's no-test gotcha was left unresolved (shahafa, [veloworkai/velo#254](https://github.com/veloworkai/velo/pull/254)).
