@@ -4,9 +4,10 @@ title: "Agent monthly spend limit and how a wake is refused"
 tags: [billing, architecture, agents, gotcha]
 updated: 2026-12-05
 sources:
+  - https://github.com/veloworkai/velo/pull/261
   - https://github.com/veloworkai/velo/pull/258
 ---
-Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a nullable `double precision`, in USD per UTC calendar month. Null means no limit. Spend is the agent's summed `total_cost_usd` (opencode's own estimate) for the month, derived by `AgentSpendService` over its run rows and never stored. Exceeded means at or past the limit (`spentUsd >= limitUsd`). This sits beside the plan's monthly run limit ([[plan-resolution]]); the code for both is under `packages/api/src/tiers/` in veloworkai/velo.
+Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a nullable `double precision`, in USD per UTC calendar month. Null means no limit. Spend is the agent's summed `total_cost_usd` (opencode's own estimate) for the month, derived by `AgentSpendService` over its run rows and never stored. Exceeded means at or past the limit (`spentUsd >= limitUsd`). This sits beside the plan's monthly run limit ([[plan-resolution]]); the code for both is under `packages/api/src/tiers/` in veloworkai/velo. Test runs ([[eval-runs-excluded-from-reports]]) count toward neither the spend limit nor the plan's run count (per PR #261, open as of 2026-12-05).
 
 **How a wake is refused.** `RunLimitsService.check` asks the plan's run limit first (a spent plan stops every agent, so it is the one to fix first) and then the agent's spend. It runs at dispatch, on retry, on a person's message and in `prepareTurn`. A retry or a message is refused with a 409. A refused wake is recorded by `recordRefusal` as a failed run with `durationMs: 0` and `subtype: 'spend_limit_exceeded'` (the plan's refusal is `quota_exceeded`). Refused rows count toward neither run totals nor spend. The agent stays enabled, the run restarts on its next trigger once the limit allows, and the limit resets at the start of the next UTC month. `isRefusedRunSubtype` and `REFUSED_RUN_SUBTYPES` in `@velo/shared` are the one list of refusal subtypes. The orchestrator, failed-answer attribution and the run timeline all read it.
 
@@ -19,3 +20,4 @@ Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a
 
 ## Timeline
 - 2026-12-05: Per-agent monthly spend limit added: the column, the gates, the between-query check, the refusal subtype, Settings rows for the Librarian, Dreamer and Steward, the builder row and `get_agent_spend` (shahafa, [veloworkai/velo#258](https://github.com/veloworkai/velo/pull/258), merged).
+- 2026-12-05: Test runs exempted from the spend limit and the plan's run count (shahafa, [veloworkai/velo#261](https://github.com/veloworkai/velo/pull/261), open).
