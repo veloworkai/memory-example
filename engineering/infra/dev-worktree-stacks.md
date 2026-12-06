@@ -2,8 +2,9 @@
 id: dev-worktree-stacks
 title: "Dev Worktree Stacks"
 tags: [infra, dev-environment, tooling]
-updated: 2026-12-02
+updated: 2026-12-06
 sources:
+  - https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03
   - https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed
   - https://github.com/veloworkai/velo/commit/00700fa9a3205e5b496c6ce57f624ce2583b93ba
   - https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
@@ -22,7 +23,7 @@ Merged into `main` on 2026-12-02 as veloworkai/velo PR #248 (authored by Nikita 
 
 **Slots and ports.** Each checkout has a slot, and every port is its default + 10·slot. The main checkout is slot 0 and keeps today's ports (frontend 4200, api 4201, Postgres 5432, database studio 4983, Temporal 7233, Temporal UI 8088). A worktree takes the lowest free slot (1 to 50): slot 1 serves the frontend on 4210, the api on 4211 and Postgres on 5442. The slot is `VELO_ENV_SLOT` in the root `.env`.
 
-**Containers and secrets.** The main checkout runs the whole compose file. A worktree runs its own Postgres, Temporal and Temporal UI under its own compose project (`velo-<name>`) and uses the main checkout's Infisical, which must be running, so connector secrets and model credentials are the same everywhere. Each worktree builds its own agent image `velo-agent:<name>`. `docker-compose.yml` takes `COMPOSE_PROJECT_NAME`, and the Postgres, Temporal and Temporal UI ports take `VELO_*_PORT`, defaulting to the old values. Redis (6379) and Infisical (8080) keep fixed ports on purpose: only the main checkout runs them, and nothing set a per-stack port for them, so keeping them parametrised would have suggested each stack has its own. Postgres has a healthcheck.
+**Containers and secrets.** The main checkout runs the whole compose file. A worktree runs its own Postgres, Temporal and Temporal UI under its own compose project (`velo-<name>`) and uses the main checkout's Infisical, so connector secrets and model credentials are the same everywhere. A worktree's `pnpm stack up` (and `dev`) starts the main checkout's containers when any is missing or stopped, and in any checkout `stack up` bootstraps that Infisical when it rejects the main checkout's credentials. A bootstrapped Infisical is empty: model credentials and connector apps must be added again. Each worktree builds its own agent image `velo-agent:<name>`. `docker-compose.yml` takes `COMPOSE_PROJECT_NAME`, and the Postgres, Temporal and Temporal UI ports take `VELO_*_PORT`, defaulting to the old values. Redis (6379) and Infisical (8080) keep fixed ports on purpose: only the main checkout runs them, and nothing set a per-stack port for them, so keeping them parametrised would have suggested each stack has its own. Postgres has a healthcheck.
 
 **Data.** `stack up` runs `db:generate` and the migrations. A database that was never migrated gets the demo seed (only the Smoke Test agent can run), or with `--copy` a dump of the main checkout's database, rows unchanged. See [[dev-worktree-gotchas]] before using `--copy`.
 
@@ -42,3 +43,4 @@ Merged into `main` on 2026-12-02 as veloworkai/velo PR #248 (authored by Nikita 
 - 2026-12-02: Push 00700fa trimmed hooks to `wt.afterNew`, `wt.beforeRm` and `stack.afterUp`, read only from the main checkout's `.wt.local.json` (dropping `VELO_HOOKS_FILE` and the per-checkout lookup), and made `--copy` dump through `docker compose exec` in each checkout instead of spelling container names (Shahaf Shaked, [commit 00700fa](https://github.com/veloworkai/velo/commit/00700fa9a3205e5b496c6ce57f624ce2583b93ba), veloworkai/velo#248).
 - 2026-12-02: Last push before the merge, "Update package.json", removed `engines.node >=22` from the root `package.json`; no reason was given (Shahaf Shaked, [commit 0381afb](https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed), veloworkai/velo#248).
 - 2026-12-02: PR #248 was merged into `main` (shahafa, [veloworkai/velo#248](https://github.com/veloworkai/velo/pull/248)).
+- 2026-12-06: A worktree's `pnpm stack up` and `dev` now start the main checkout's containers when any is missing or stopped, and bootstrap the main checkout's Infisical when it rejects the credentials, which leaves it empty; previously the main checkout's containers had to be running already (Shahaf Shaked, [commit aaa0031](https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03), merged to main; the same change updated CLAUDE.md, README.md and the dev-worktree skill).
