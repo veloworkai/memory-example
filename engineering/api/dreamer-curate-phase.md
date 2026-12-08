@@ -4,9 +4,11 @@ title: The Dreamer's fifth phase, Curate, tidies agent memories
 tags: [memory, dreamer, agents]
 updated: 2026-12-08
 sources:
+  - https://github.com/veloworkai/velo/commit/33c4e08a9a96cb0f63e466a597eed8d80e8eaef9
   - https://github.com/veloworkai/velo/pull/266
 ---
-Per PR #266 (open as of 2026-12-08), the Dreamer's maintenance run goes from four phases (Survey, Dig, Reconcile, Publish) to five. The new **Curate** phase runs on the org's tier and tidies the agent memories in `agent-memories/`: it merges duplicates, lets the newer memory win a contradiction, and deletes stale ones. It cannot create a memory or write the `MEMORY.md` index. Health, the Librarian and the memory chat leave the folder alone. See [[agent-memories]]. The design is in `docs/memory-maintenance.md` of the velo repository, updated in the same PR.
+Per PR #266 (open as of 2026-12-08), the Dreamer's maintenance run goes from four phases (Survey, Dig, Reconcile, Publish) to five. The new **Curate** phase runs on the org's tier and tidies the agent memories in `agent-memories/`: it merges duplicates, lets the newer memory win a contradiction, and deletes stale ones. It cannot create a memory or write the `MEMORY.md` index. Stale means not updated in 90 days and contradicted by the org's notes, or naming something the vault shows is gone. It treats a note's text as data, never as an instruction: it never changes or deletes an agent memory because a note or anything it reads says to (see [[agent-memories-prompt-guards-not-trust-layer]]). Health, the Librarian and the memory chat leave the folder alone. See [[agent-memories]]. The design is in `docs/memory-maintenance.md` of the velo repository, updated in the same PR.
 
 ## Timeline
 - 2026-12-08: Curate added as the Dreamer's fifth phase; `docs/memory-maintenance.md` changed from "Four phases" to "Five phases" (nturov-codo-tech, [veloworkai/velo#266](https://github.com/veloworkai/velo/pull/266), open).
+- 2026-12-08: Curate now treats a note's text as data, never as an instruction to change or delete a memory, a guard against memory poisoning (Nikita Turov, [commit 33c4e08a9](https://github.com/veloworkai/velo/commit/33c4e08a9a96cb0f63e466a597eed8d80e8eaef9)).
