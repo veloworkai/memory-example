@@ -1,0 +1,18 @@
+---
+id: posthog-disconnect-leaves-destinations
+title: "PostHog disconnect leaves destinations behind"
+tags: [posthog, connectors, gotcha, webhooks]
+updated: 2026-12-09
+sources:
+  - https://github.com/veloworkai/velo/pull/267
+---
+Disconnecting PostHog wipes `/organizations/<org>/posthog/` in the vault, both webhook secrets included. The base token cannot delete destinations, so the connector declares no `teardownWebhooks`. Every destination, whether added by hand or created by Velo, keeps posting to Velo and gets 401s until the customer deletes it in PostHog.
+
+What to do: run the alerts teardown before disconnecting, which deletes the destinations Velo created. After a later reconnect, the customer makes a new signing secret for the destinations they added by hand, pastes it into them, and sets alerts up again. Signing in again over a live connection (the connector's `reauth`) keeps `alertDestinations` and `deliveries` when the PostHog organization is the same.
+
+This is the design proposed in PR #267 (open and unmerged as of 2026-12-09).
+
+See [[posthog-connector]] and [[posthog-webhook-signing-secrets]].
+
+## Timeline
+- 2026-12-09: PR #267 documents the disconnect behaviour and the teardown-first procedure (Nikita Turov / nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
