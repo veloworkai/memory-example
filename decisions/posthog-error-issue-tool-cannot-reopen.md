@@ -2,7 +2,7 @@
 id: posthog-error-issue-tool-cannot-reopen
 title: "PostHog error-issue tool cannot reopen issues"
 tags: [posthog, connectors, agents, decision]
-updated: 2026-12-09
+updated: 2026-12-10
 sources:
   - https://github.com/veloworkai/velo/pull/267
 ---
@@ -10,7 +10,8 @@ In the PostHog connector's `update_error_issue` tool, an agent can only set an e
 
 Writes (`update_error_issue`, `create_annotation`) appear in PostHog as the connected member, and the tool summaries say so.
 
-Proposed in PR #267 (open and unmerged as of 2026-12-09). See [[posthog-connector]].
+Shipped in PR #267, merged 2026-12-10. See [[posthog-connector]].
 
 ## Timeline
 - 2026-12-09: PR #267 limits `update_error_issue` to `resolved` and `suppressed` so an agent's write cannot retrigger itself (Nikita Turov / nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
+- 2026-12-10: PR #267 merged; the limit is in effect (nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).

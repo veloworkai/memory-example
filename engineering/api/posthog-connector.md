@@ -2,11 +2,11 @@
 id: posthog-connector
 title: "PostHog connector"
 tags: [posthog, connectors, oauth, architecture]
-updated: 2026-12-09
+updated: 2026-12-10
 sources:
   - https://github.com/veloworkai/velo/pull/267
 ---
-PR #267 (open and unmerged as of 2026-12-09) adds a PostHog connector: agents read a project's data through MCP tools, and PostHog error tracking can start an agent. Describe all of this as proposed until the PR merges.
+The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read a project's data through nine MCP tools, and PostHog error tracking can start an agent. It is seeded as a `connectors` row (`posthog`, category `observability`, `LIVE`) and is not behind a feature flag.
 
 **Install.** OAuth with PKCE against PostHog's region-agnostic proxy `oauth.posthog.com`. The PKCE verifier is derived as HMAC(state secret, nonce), so it never rides in a URL and any replica can derive it. A state without the nonce is `invalid_state`. The base installer gains a generic `usesPkce` option for this.
 
@@ -14,11 +14,14 @@ PR #267 (open and unmerged as of 2026-12-09) adds a PostHog connector: agents re
 
 **Scoping.** The grant is project-scoped (`required_access_level=project`). Every project-scoped tool takes a `project_id` and refuses one outside the grant.
 
-**Catalog.** Seeded as a `connectors` row (`posthog`, category `observability`, `LIVE`) and not behind a feature flag.
+**Two OAuth clients, one per purpose and region.** Velo registers a base client and an optional alerts client that adds `hog_function:write`. The alerts client is registered in each region directly, and its consent, token exchange and revoke go to the connection's own region host. Gotcha: the proxy forwards a revoke with the wrong region's secret, so it cannot revoke a token for a client it registered. The alerts token is a one-time grant, held in memory for one callback and revoked afterwards. See [[posthog-alerts-setup-flow]].
 
-**Two OAuth clients, one per purpose and region.** Velo registers a base client and an optional alerts client that adds `hog_function:write`. The alerts client is registered in each region directly, and its consent, token exchange and revoke go to the connection's own region host. Gotcha: the proxy forwards a revoke with the wrong region's secret, so it cannot revoke a token for a client it registered. The alerts token is a one-time grant, held in memory for one callback and revoked afterwards.
+**Events.** Error-tracking alerts reach `POST /webhooks/posthog?organizationId=<org>`; there is one destination per project and one URL per org. Three events are emitted: `errorIssueCreated`, `errorIssueReopened` and `errorIssueSpiking` (from `$error_tracking_issue_created`, `_reopened` and `_spiking`). Any other event is acknowledged and ignored, and only a projection of the payload is emitted, so flattened `$exception` properties never reach `agent_events`. The dedup key is `posthog:<project>:<event.uuid>`, which survives PostHog's retries. All three events are `informative: false`, because anyone who can make the customer's app throw writes an issue's name, so the prompt treats it as data.
 
-Related: [[posthog-refresh-token-rotation]], [[posthog-webhook-signing-secrets]], [[posthog-events-delivery-visibility]], [[posthog-disconnect-leaves-destinations]], [[posthog-error-issue-tool-cannot-reopen]].
+**HTTP client.** A 401 refreshes the token once (a second is an `AuthError`); a 429 waits once (`Retry-After`, capped at 10 s) before `RateLimitedError`.
+
+Related: [[posthog-setup]], [[posthog-refresh-token-rotation]], [[posthog-webhook-signing-secrets]], [[posthog-events-delivery-visibility]], [[posthog-disconnect-leaves-destinations]], [[posthog-error-issue-tool-cannot-reopen]], [[posthog-read-sanitization]], [[posthog-alerts-setup-flow]], [[connector-events-unavailable]].
 
 ## Timeline
 - 2026-12-09: PR #267 opened proposing the PostHog connector (OAuth+PKCE, region resolution, base and alerts clients) (Nikita Turov / nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
+- 2026-12-10: PR #267 merged to main; the connector is live and not behind a feature flag. Events section and HTTP client behaviour added from the PR's docs (nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
