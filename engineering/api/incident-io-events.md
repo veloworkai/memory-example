@@ -6,7 +6,7 @@ updated: 2026-12-11
 sources:
   - https://github.com/veloworkai/velo/pull/268
 ---
-As of PR #268 (open when recorded), incident.io events that can start an agent are `incidentDeclared`, `incidentStatusChanged`, `followUpCreated`, `alertFired` and `escalationCreated`. `incidentUpdated` and `alertResolved` are drive-only.
+As of PR #268 (merged to `main` 2026-12-11), incident.io events that can start an agent are `incidentDeclared`, `incidentStatusChanged`, `followUpCreated`, `alertFired` and `escalationCreated`. `incidentUpdated` and `alertResolved` are drive-only.
 
 **Routing.** There is one run per incident. A follow-up carries its incident's id as `ref`, so it continues or restarts that incident's run. An escalation does the same when it relates to exactly one incident; with none or several it is its own run. `alertResolved` drives the run its `alertFired` started, so an agent waiting for the alert to clear has an event to wake on. A change with a natural key dedups on the resource id; a status change or edit dedups on the delivery's `webhook-id`, which a Svix retry repeats.
 
@@ -20,3 +20,4 @@ See [[incident-io-connector]].
 
 ## Timeline
 - 2026-12-11: PR #268 proposes these events; routing, double-status gotcha, ignored modes and the `informative: false` rule recorded from its docs (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).
+- 2026-12-11: PR #268 merged into `main`; the events are shipped as described (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).

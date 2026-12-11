@@ -6,7 +6,7 @@ updated: 2026-12-11
 sources:
   - https://github.com/veloworkai/velo/pull/268
 ---
-As of PR #268 (open when recorded), Velo cannot ask most vendors which event types a customer subscribed a webhook to, so it records what arrives and shows it on the connector card (last webhook received, in the footer) and in the drawer's Webhook section (event types seen, plus any hints). The record is three columns on `connections`: `webhook_last_received_at`, `webhook_event_types` (type → last time) and `webhook_tracking_since`. They are columns, not metadata, because metadata is rebuilt on every refresh and install and the webhook path writes far more often.
+As of PR #268 (merged to `main` 2026-12-11), Velo cannot ask most vendors which event types a customer subscribed a webhook to, so it records what arrives and shows it on the connector card (last webhook received, in the footer) and in the drawer's Webhook section (event types seen, plus any hints). The record is three columns on `connections`: `webhook_last_received_at`, `webhook_event_types` (type → last time) and `webhook_tracking_since`. They are columns, not metadata, because metadata is rebuilt on every refresh and install and the webhook path writes far more often.
 
 **Recording.** Only verified deliveries count: an `ok` verdict, or a `reply` the handler marks `received` (an authentic delivery of a type it does not route, as incident.io and Sentry do). Unauthorized, bad requests, handshakes and acknowledged deliveries without `received` (Asana heartbeat, Shopify uninstall) are not recorded. Writes are at most one per org, platform and type per minute, throttled in memory per replica, best-effort and unawaited: a failed write logs a warning and the webhook is answered anyway.
 
@@ -20,3 +20,4 @@ Related: [[connector-events-unavailable]], [[incident-io-connector]].
 
 ## Timeline
 - 2026-12-11: PR #268 proposes webhook health on connector cards, with the three columns and `webhookExpectations` (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).
+- 2026-12-11: PR #268 merged into `main`; webhook health is shipped (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).

@@ -6,7 +6,7 @@ updated: 2026-12-11
 sources:
   - https://github.com/veloworkai/velo/pull/268
 ---
-As of PR #268 (open when recorded), a customer connects incident.io with an API key and one webhook endpoint. Requires the Team plan or above; the installer dialog shows these steps with the org's own webhook URL filled in. There is no operator-side (CLI) setup.
+As of PR #268 (merged to `main` 2026-12-11), a customer connects incident.io with an API key and one webhook endpoint. Requires the Team plan or above; the installer dialog shows these steps with the org's own webhook URL filled in. There is no operator-side (CLI) setup.
 
 1. **Settings → API keys:** add a key named `Velo` with **View data** and **View catalog**, plus **View on-call resources** and **Read schedules** with the On-call add-on, and **View all incident data** on Pro. Leave every other permission off, every Edit and Create one included.
 2. **Settings → Webhooks:** add **one** endpoint at `<OAUTH_REDIRECT_BASE>/webhooks/incident_io?organizationId=<orgId>`.
@@ -21,3 +21,4 @@ How it works: [[incident-io-connector]]. Why the key is view-only: [[incident-io
 
 ## Timeline
 - 2026-12-11: PR #268 documents the customer setup in `prerequisites.md` (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).
+- 2026-12-11: PR #268 merged into `main`; the setup is live (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).
