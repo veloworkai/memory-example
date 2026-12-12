@@ -2,8 +2,9 @@
 id: posthog-connector
 title: "PostHog connector"
 tags: [posthog, connectors, oauth, architecture]
-updated: 2026-12-10
+updated: 2026-12-12
 sources:
+  - https://github.com/veloworkai/velo/commit/ae2d6ee4a34346e9bf79bb73a5e6bee6a81ebdc3
   - https://github.com/veloworkai/velo/pull/267
 ---
 The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read a project's data through nine MCP tools, and PostHog error tracking can start an agent. It is seeded as a `connectors` row (`posthog`, category `observability`, `LIVE`) and is not behind a feature flag.
@@ -20,8 +21,11 @@ The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read
 
 **HTTP client.** A 401 refreshes the token once (a second is an `AuthError`); a 429 waits once (`Retry-After`, capped at 10 s) before `RateLimitedError`.
 
+**Gotcha: a just-opened issue can read empty.** `get_error_issue` on an issue that just opened can come back with no events for up to a minute, because PostHog raises the alert before its exception is queryable. The tool's own description tells the agent to wait and call again before concluding the issue has no stack.
+
 Related: [[posthog-setup]], [[posthog-refresh-token-rotation]], [[posthog-webhook-signing-secrets]], [[posthog-events-delivery-visibility]], [[posthog-disconnect-leaves-destinations]], [[posthog-error-issue-tool-cannot-reopen]], [[posthog-read-sanitization]], [[posthog-alerts-setup-flow]], [[connector-events-unavailable]].
 
 ## Timeline
 - 2026-12-09: PR #267 opened proposing the PostHog connector (OAuth+PKCE, region resolution, base and alerts clients) (Nikita Turov / nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
 - 2026-12-10: PR #267 merged to main; the connector is live and not behind a feature flag. Events section and HTTP client behaviour added from the PR's docs (nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).
+- 2026-12-12: Added the gotcha that `get_error_issue` can return no events for up to a minute on a just-opened issue (Nikita Turov, [commit ae2d6ee](https://github.com/veloworkai/velo/commit/ae2d6ee4a34346e9bf79bb73a5e6bee6a81ebdc3), seen in the diff of veloworkai/velo#261).
