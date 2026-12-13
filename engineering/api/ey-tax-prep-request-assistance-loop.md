@@ -2,11 +2,11 @@
 id: ey-tax-prep-request-assistance-loop
 title: "Tax Prep (EY demo): a request-assistance loop that asks a person and never files"
 tags: [demo-seed, agents, flows, convention, ey]
-updated: 2026-12-08
+updated: 2026-12-13
 sources:
   - https://github.com/veloworkai/velo/pull/264
 ---
-Per PR #264 (open, not yet merged as of 2026-12-08), the EY demo story ([[demo-seed-stories]]) gets a fourth agent, **Tax Prep** (`taxPrep`, role "Tax preparer", model sonnet). Monthly, on the 12th at 06:00 UTC, it works the seven tax items of the `month-end-close-checklist` skill over SUMIT and Priority, saves a Hebrew right-to-left VAT pack in the Drive workpapers folder, and mails it to the filer named in `acme-finance-policy`, copied to the CFO. It reaches no tax authority and files, pays and corrects nothing: each pack ends by naming who must file and by when (in the seed, the CFO, Dana Levi, by the 15th of the month after the period).
+Per PR #264 (merged to `main` 2026-12-13), the EY demo story ([[demo-seed-stories]]) has a fourth agent, **Tax Prep** (`taxPrep`, role "Tax preparer", model sonnet). Monthly, on the 12th at 06:00 UTC, it works the seven tax items of the `month-end-close-checklist` skill over SUMIT and Priority, saves a Hebrew right-to-left VAT pack in the Drive workpapers folder, and mails it to the filer named in `acme-finance-policy`, copied to the CFO. It reaches no tax authority and files, pays and corrects nothing: each pack ends by naming who must file and by when (in the seed, the CFO, Dana Levi, by the 15th of the month after the period).
 
 **The loop:** `collect → checks ⇄ ask → pack → handover`.
 - When an item cannot be answered from SUMIT and Priority and a person holds what is missing, `checks` moves to `ask`.
@@ -22,3 +22,4 @@ Per PR #264 (open, not yet merged as of 2026-12-08), the EY demo story ([[demo-s
 
 ## Timeline
 - 2026-12-08: Proposed in PR #264: the Tax Prep agent, its request-assistance loop, grants and four seeded runs. The bot review on the PR flagged that the looped pack lists payment 7064 as open although the reply closed it, so the seeded run may change before merge (tomer-codo, [veloworkai/velo#264](https://github.com/veloworkai/velo/pull/264), open).
+- 2026-12-13: PR #264 merged into `main` (merged by shahafa; author tomer-codo), so Tax Prep and its four seeded runs are in the EY story, which now has sixteen runs and two manual ones (shahafa, [veloworkai/velo#264](https://github.com/veloworkai/velo/pull/264)).
