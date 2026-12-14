@@ -4,6 +4,8 @@ title: "Trigger event filters (conditions on an event's facts)"
 tags: [connectors, events, agents, triggers, architecture]
 updated: 2026-12-14
 sources:
+  - https://github.com/veloworkai/velo/pull/271#discussion_r4912969271
+  - https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6
   - https://github.com/veloworkai/velo/pull/271
 ---
 Proposed in PR #271 (open, not merged as of the last check): an agent's trigger can put conditions on the event that wakes it, for example "only mail from a colleague whose subject contains invoice" or "only PRs into main not by dependabot". It is one shared system, not a per-connector feature.
@@ -12,6 +14,8 @@ Proposed in PR #271 (open, not merged as of the last check): an agent's trigger 
 - **Bindings hold rules.** `AgentEventBinding.filters` are rules over those fields. Ops: `is`, `is_not`, `contains`, `not_contains`, `matches` (a `*` / `?` glob). An `enum` field takes only `is` / `is_not`; a `boolean` only `is`. Every rule has to hold; a rule holds when any of its values does; case is ignored. A bare domain on an `address` field matches the domain and its subdomains.
 - **Unknown facts.** A fact the payload lacks reads as unknown: a positive rule on it fails, a negative one holds. A rule on a field the event no longer declares fails, so a stale rule never widens a trigger.
 - **Checked in the trigger pass only.** The resolver evaluates filters beside `resources`, only when an event would start a new run. An event on something a run already tracks still reaches that run. A rejected event gets a log line and nothing else.
+- **Addressed mail is narrowed before filters.** An event that names its recipients (`CanonicalEvent.addressedTo`, a mail's `+tag`, via `agentAddressTag`) is narrowed to the bound agents it names first, counting a named agent as bound whatever its filters say; filters are applied after. So mail addressed to an agent whose filters reject it wakes nobody, rather than falling through to every other bound agent. If none of the named tags matches a bound agent, every bound agent wakes (a message delivered to nobody is lost once the poll watermark has moved). An agent with several bindings on the event fires when any one binding passes; it is logged as "filtered out" only when none does.
+- **Glob matching is whole-string and iterative.** `matches` takes `*` (any run) and `?` (one char) and never builds a RegExp from a person's value. Gotcha fixed in the PR: the matcher once checked the literal comparison before the `*` branch, so a `*` in the text consumed the pattern's star and `globMatches('a*', 'a*b')` returned false, silently dropping events whose subject or title contains `*`. The `*` branch must be tested before the literal compare; tests cover `a*` vs `a*b` and `*fix*` vs `wip* fix`.
 - **No frontend code per connector.** The builder renders its "Only when" list from the field definitions alone. The event's scope (repository, channel, project, folder) is the first condition in that list, then the rules, joined by "and". `EventFilterMatch` (`all` / `any`) keeps an "or" a binding-level switch away; stored lists read as `all` today.
 - **Shared evaluator.** The evaluator and validator live in `@velo/shared` (`utils/event-filters.ts`), used by both the API (which refuses an unknown field, an op the type does not take, or a value outside an enum) and the builder.
 
@@ -25,3 +29,4 @@ First shipped for Email / Gmail / Outlook (`received`), Jira (issue assigned) an
 
 ## Timeline
 - 2026-12-14: Introduced in PR #271 (open at time of writing; head 91c1e0f moved the folder, project and repository out of the fields and into the scope condition) (nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).
+- 2026-12-14: Later pushes (head 5661037): filters now apply after addressed mail is narrowed, so mail for a filtered-out agent wakes nobody; glob matcher fixed to test `*` before the literal comparison after a High review finding that `globMatches('a*','a*b')` was false, fix and tests added, thread resolved (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review thread](https://github.com/veloworkai/velo/pull/271#discussion_r4912969271), [compare 69d937b...5661037](https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6)). PR still open with a merge conflict with main.
