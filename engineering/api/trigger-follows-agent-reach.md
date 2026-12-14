@@ -1,0 +1,22 @@
+---
+id: trigger-follows-agent-reach
+title: "A trigger's scope follows the agent's reach (scopable / followsReach)"
+tags: [connectors, events, agents, triggers, architecture]
+updated: 2026-12-14
+sources:
+  - https://github.com/veloworkai/velo/pull/271
+---
+Proposed in PR #271 (open, not merged as of the last check): the agent pane's resource checklist (the "reach", `definition.context`) is the one place a connector's resources are picked. A trigger follows it. An event starts a run only from a resource the agent reaches, and the trigger's repository (channel, project) condition only narrows within the reach; its options are the reached resources.
+
+- **Stored data is unchanged.** The scope stays in each binding's `resources`, which the resolver matches as before. The builder settles it on load: a scoped resource outside the reach joins the reach, and a scope equal to the reach reads as no condition. On save, a binding with no condition on a connector whose reach is narrowed is stored scoped to the reach.
+- **Rollout gotcha.** A live agent with a narrowed reach and an unscoped trigger keeps firing on any repo until someone saves it in the builder.
+- **Known open bug (not fixed in the PR).** An empty reach reads as "Everything" in the builder, but at run time clones and lists no repository except the event's own.
+
+`@Event` options that govern this:
+- `scopable: false` when the event's `artifactResourceRef` can never equal a synced resource's id, so a scope on it could never match. Examples: a Slack DM's `im` channel, a Shopify order or refund, a Notion page that is only now created. The builder derives a trigger's scope from the reach only for scopable events, and Memory drops a scope saved against a non-scopable one. PR #271 marks Shopify `orderCreated` / `refundCreated` and Notion `pageCreated` this way. A stored scope on them is left as is, since it never matched before.
+- `followsReach: false` keeps a scopable event off the agent's reach, so with no condition of its own it stays org-wide. Set it where the event's resource is not one the agent picks to work on. Mail uses it: only the watched folder sends events, whatever folders the agent may read. The catalog exposes it only when false.
+
+Related: [[trigger-event-filters]] (the scope is the first condition in the same "Only when" list), [[connector-events-unavailable]].
+
+## Timeline
+- 2026-12-14: Introduced in PR #271 (open at time of writing; added in its latest push, "Trigger follows the agent's reach; conditions as one list") (nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).
