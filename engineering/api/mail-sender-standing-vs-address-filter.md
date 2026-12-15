@@ -2,7 +2,7 @@
 id: mail-sender-standing-vs-address-filter
 title: "Mail triggers: sender address is routing, standing is identity"
 tags: [connectors, email, security, triggers, gotcha]
-updated: 2026-12-14
+updated: 2026-12-15
 sources:
   - https://github.com/veloworkai/velo/pull/271
 ---
@@ -18,3 +18,4 @@ The mailbox folder is not a filter field: it is the event's scope. See [[trigger
 
 ## Timeline
 - 2026-12-14: Introduced with the trigger filters in PR #271 (open at time of writing) (nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).
+- 2026-12-15: The trigger filters this note describes shipped when PR #271 merged into main (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).

@@ -2,13 +2,14 @@
 id: trigger-event-filters
 title: "Trigger event filters (conditions on an event's facts)"
 tags: [connectors, events, agents, triggers, architecture]
-updated: 2026-12-14
+updated: 2026-12-15
 sources:
+  - https://github.com/veloworkai/velo/pull/271#issuecomment-7698902959
   - https://github.com/veloworkai/velo/pull/271#discussion_r4912969271
   - https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6
   - https://github.com/veloworkai/velo/pull/271
 ---
-Proposed in PR #271 (open, not merged as of the last check): an agent's trigger can put conditions on the event that wakes it, for example "only mail from a colleague whose subject contains invoice" or "only PRs into main not by dependabot". It is one shared system, not a per-connector feature.
+Merged in PR #271 (2026-12-15): an agent's trigger can put conditions on the event that wakes it, for example "only mail from a colleague whose subject contains invoice" or "only PRs into main not by dependabot". It is one shared system, not a per-connector feature.
 
 - **Connectors declare fields.** An `@Event` lists `filters` (`EventFilterField`: key, label, type `text` / `address` / `list` / `enum` / `boolean`, optional options and (i) text). Its matcher reports each field's value in `EventMatch.facts` under the same key.
 - **Bindings hold rules.** `AgentEventBinding.filters` are rules over those fields. Ops: `is`, `is_not`, `contains`, `not_contains`, `matches` (a `*` / `?` glob). An `enum` field takes only `is` / `is_not`; a `boolean` only `is`. Every rule has to hold; a rule holds when any of its values does; case is ignored. A bare domain on an `address` field matches the domain and its subdomains.
@@ -25,8 +26,9 @@ Conventions when adding filters to a connector:
 - Never declare the event's resource (repository, project, folder, channel) as a field. It is the scope, stored in the binding's `resources`; see [[trigger-follows-agent-reach]].
 - An `address` field is what the sender wrote, so it is routing, not identity: [[mail-sender-standing-vs-address-filter]].
 
-First shipped for Email / Gmail / Outlook (`received`), Jira (issue assigned) and GitHub (the six events that can start a run). Slack, Linear, Asana and the other event connectors have no filter fields yet.
+Shipped for: Email / Gmail / Outlook `received` (sender, recipient incl. To/Cc/Delivered-To with the `+tag` kept, subject, has attachments, sender standing colleague/external); Jira issue assigned (key, issue type, summary, labels, priority, reporter; the project is the scope, not a field); GitHub, the six events that can start a run (base/head branch, author, labels, title, draft, reviewer, command). Slack, Linear, Asana and the other event connectors have no filter fields yet. Limits per binding: 20 rules, 50 values per rule, 200 characters per value.
 
 ## Timeline
 - 2026-12-14: Introduced in PR #271 (open at time of writing; head 91c1e0f moved the folder, project and repository out of the fields and into the scope condition) (nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).
 - 2026-12-14: Later pushes (head 5661037): filters now apply after addressed mail is narrowed, so mail for a filtered-out agent wakes nobody; glob matcher fixed to test `*` before the literal comparison after a High review finding that `globMatches('a*','a*b')` was false, fix and tests added, thread resolved (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review thread](https://github.com/veloworkai/velo/pull/271#discussion_r4912969271), [compare 69d937b...5661037](https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6)). PR still open with a merge conflict with main.
+- 2026-12-15: PR #271 merged into main. The last two pushes were a main-into-branch merge (clearing the conflict) and a tab-spacing tweak; no change to the filter design, and the final review found no open findings (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review summary](https://github.com/veloworkai/velo/pull/271#issuecomment-7698902959)).
