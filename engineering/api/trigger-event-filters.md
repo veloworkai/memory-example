@@ -4,6 +4,8 @@ title: "Trigger event filters (conditions on an event's facts)"
 tags: [connectors, events, agents, triggers, architecture]
 updated: 2026-12-15
 sources:
+  - https://github.com/veloworkai/velo/commit/89e822d6ba9e1992c1c6a5d86edc4f2dfdf24041
+  - https://github.com/veloworkai/velo/compare/b8301a55a6d3664ce398035f2dd9e37c6174156d...8c9dbdd64848993d20911b120e2a36c83f9fbfcd
   - https://github.com/veloworkai/velo/commit/b8301a55a6d3664ce398035f2dd9e37c6174156d
   - https://github.com/veloworkai/velo/pull/273
   - https://github.com/veloworkai/velo/pull/272
@@ -26,7 +28,8 @@ Merged in PR #271 (2026-12-15): an agent's trigger can put conditions on the eve
 
 Conventions when adding filters to a connector:
 - Declare only facts the payload already carries, or that the matcher already looks up. No extra vendor calls.
-- Declare filters only on events with `trigger: true`; a drive-only event's binding has none. Proposed in PR #273 (open): `shared/events/event-filters.test.ts` holds every trigger event to declaring filters and every drive-only event to none.
+- Declare filters only on events with `trigger: true`; a drive-only event's binding has none. Proposed in PR #273 (open): `shared/events/event-declarations.test.ts` (renamed from `event-prompts.test.ts`; it replaces the earlier `event-filters.test.ts`) holds every trigger event to declaring filters and every drive-only event to none. Per the same PR, Datadog `monitorRecovered` and Shopify `orderUpdated` / `productUpdated` are drive-only in code, so the connectors doc's trigger table drops them.
+- An event's prompt declares only the params it uses. Proposed in PR #273 (open): the same test file checks every event handler's prompt, and the PR trims unused params from Google Cloud's closed alert and Sentry's resolved issue prompts, while Google Cloud's alert prompts now name the incident id.
 - Use `enum` only for a set the vendor fixes (Linear's priority, Sentry's level). A value each workspace defines or renames (Jira's priority, a status, an incident type) is `text`, because a fixed option list would miss its values. Stated in `packages/api/src/connectors/CLAUDE.md` in PR #273 (open).
 - Never declare the event's resource (repository, project, folder, channel) as a field. It is the scope, stored in the binding's `resources`; see [[trigger-follows-agent-reach]].
 - An `address` field is what the sender wrote, so it is routing, not identity: [[mail-sender-standing-vs-address-filter]].
@@ -39,3 +42,4 @@ Shipped for: Email / Gmail / Outlook `received` (sender, recipient incl. To/Cc/D
 - 2026-12-15: PR #271 merged into main. The last two pushes were a main-into-branch merge (clearing the conflict) and a tab-spacing tweak; no change to the filter design, and the final review found no open findings (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review summary](https://github.com/veloworkai/velo/pull/271#issuecomment-7698902959)).
 - 2026-12-15: PR #272 merged: the builder's agent composer can now add and remove trigger filters, checked with the same `eventFilterProblem`; see [[agent-composer-trigger-filters]] (nturov-codo-tech, [veloworkai/velo#272](https://github.com/veloworkai/velo/pull/272)).
 - 2026-12-15: PR #273 opened (open, unmerged): adds filter fields and facts for every remaining trigger-eligible connector event, a new test holding trigger events to declaring filters and drive-only events to none, and the rule that `enum` is for vendor-fixed sets only, with workspace-defined values (Jira priority, statuses, incident types) as `text`. The enum rule landed in the third push (nturov-codo-tech / Nikita Turov, [veloworkai/velo#273](https://github.com/veloworkai/velo/pull/273), [commit b8301a5](https://github.com/veloworkai/velo/commit/b8301a55a6d3664ce398035f2dd9e37c6174156d)).
+- 2026-12-15: PR #273 (still open) head moved to 8c9dbdd: the declarations test was renamed `event-declarations.test.ts` and now holds both the filter rule and the prompt-params check, the old `event-filters.test.ts` was removed, and Slack's has-files fact was moved into one shared helper (Nikita Turov / nturov-codo-tech, [commit 89e822d](https://github.com/veloworkai/velo/commit/89e822d6ba9e1992c1c6a5d86edc4f2dfdf24041), [compare b8301a5...8c9dbdd](https://github.com/veloworkai/velo/compare/b8301a55a6d3664ce398035f2dd9e37c6174156d...8c9dbdd64848993d20911b120e2a36c83f9fbfcd), [veloworkai/velo#273](https://github.com/veloworkai/velo/pull/273)).
