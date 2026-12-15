@@ -4,6 +4,7 @@ title: "Trigger event filters (conditions on an event's facts)"
 tags: [connectors, events, agents, triggers, architecture]
 updated: 2026-12-15
 sources:
+  - https://github.com/veloworkai/velo/pull/272
   - https://github.com/veloworkai/velo/pull/271#issuecomment-7698902959
   - https://github.com/veloworkai/velo/pull/271#discussion_r4912969271
   - https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6
@@ -19,6 +20,7 @@ Merged in PR #271 (2026-12-15): an agent's trigger can put conditions on the eve
 - **Glob matching is whole-string and iterative.** `matches` takes `*` (any run) and `?` (one char) and never builds a RegExp from a person's value. Gotcha fixed in the PR: the matcher once checked the literal comparison before the `*` branch, so a `*` in the text consumed the pattern's star and `globMatches('a*', 'a*b')` returned false, silently dropping events whose subject or title contains `*`. The `*` branch must be tested before the literal compare; tests cover `a*` vs `a*b` and `*fix*` vs `wip* fix`.
 - **No frontend code per connector.** The builder renders its "Only when" list from the field definitions alone. The event's scope (repository, channel, project, folder) is the first condition in that list, then the rules, joined by "and". `EventFilterMatch` (`all` / `any`) keeps an "or" a binding-level switch away; stored lists read as `all` today.
 - **Shared evaluator.** The evaluator and validator live in `@velo/shared` (`utils/event-filters.ts`), used by both the API (which refuses an unknown field, an op the type does not take, or a value outside an enum) and the builder.
+- **The builder's assistant can set them.** The agent composer lists each trigger event's filter fields in its prompt and validates the filters it proposes with the same `eventFilterProblem` check; see [[agent-composer-trigger-filters]].
 
 Conventions when adding filters to a connector:
 - Declare only facts the payload already carries, or that the matcher already looks up. No extra vendor calls.
@@ -32,3 +34,4 @@ Shipped for: Email / Gmail / Outlook `received` (sender, recipient incl. To/Cc/D
 - 2026-12-14: Introduced in PR #271 (open at time of writing; head 91c1e0f moved the folder, project and repository out of the fields and into the scope condition) (nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271)).
 - 2026-12-14: Later pushes (head 5661037): filters now apply after addressed mail is narrowed, so mail for a filtered-out agent wakes nobody; glob matcher fixed to test `*` before the literal comparison after a High review finding that `globMatches('a*','a*b')` was false, fix and tests added, thread resolved (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review thread](https://github.com/veloworkai/velo/pull/271#discussion_r4912969271), [compare 69d937b...5661037](https://github.com/veloworkai/velo/compare/69d937b13327b973e26d6de1c93f910d204e7f01...5661037c1d0abedeba964af79faa398bded8eac6)). PR still open with a merge conflict with main.
 - 2026-12-15: PR #271 merged into main. The last two pushes were a main-into-branch merge (clearing the conflict) and a tab-spacing tweak; no change to the filter design, and the final review found no open findings (Nikita Turov / nturov-codo-tech, [veloworkai/velo#271](https://github.com/veloworkai/velo/pull/271), [review summary](https://github.com/veloworkai/velo/pull/271#issuecomment-7698902959)).
+- 2026-12-15: PR #272 merged: the builder's agent composer can now add and remove trigger filters, checked with the same `eventFilterProblem`; see [[agent-composer-trigger-filters]] (nturov-codo-tech, [veloworkai/velo#272](https://github.com/veloworkai/velo/pull/272)).
