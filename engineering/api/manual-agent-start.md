@@ -4,13 +4,14 @@ title: "Starting any agent by hand (POST /agents/:id/run, dispatchManual)"
 tags: [agents, api, temporal, runs]
 updated: 2026-12-18
 sources:
+  - https://github.com/veloworkai/velo/pull/283
   - https://github.com/veloworkai/velo/pull/274#issuecomment-7843128279
   - https://github.com/veloworkai/velo/pull/274#issuecomment-7842956676
   - https://github.com/veloworkai/velo/pull/274
 ---
-Merged in veloworkai/velo#274 (2026-12-18). `POST /agents/:id/run` starts any enabled authored agent once, whatever its trigger mode (`connector`, `schedule` or `manual`), with an optional `{ prompt? }` of instructions (strict, trimmed, capped at `MANUAL_START_PROMPT_MAX_CHARS`). Secrets in the prompt are masked before anything is stored. It calls `AgentOrchestratorService.dispatchManual` in the request, logs a `manualStart` event (never deduped, so each start is its own run) and opens a fresh instance whose first prompt says who started it. It answers `{ runId, masked }` (runId is null when nothing started; 409 while the agent is off). The platform API's `run_agent` names the caller the same way. A retry keeps the instructions. Only someone who reaches the agent can start it, see [[agent-access]].
+Merged in veloworkai/velo#274 (2026-12-18). `POST /agents/:id/run` starts any enabled authored agent once, whatever its trigger mode (`connector`, `schedule` or `manual`), with an optional `{ prompt? }` of instructions (strict, trimmed, capped at `MANUAL_START_PROMPT_MAX_CHARS`) and, since veloworkai/velo#283, an optional `name`. Secrets in the prompt are masked before anything is stored; the name is masked too and kept as `run_state.name`, and the run is listed by that name instead of "Manual". It calls `AgentOrchestratorService.dispatchManual` in the request, logs a `manualStart` event (never deduped, so each start is its own run) and opens a fresh instance whose first prompt says who started it. It answers `{ runId, masked }` (runId is null when nothing started; 409 while the agent is off). The platform API's `run_agent` names the caller the same way. A retry keeps the instructions. Only someone who reaches the agent can start it, see [[agent-access]].
 
-In the app, an agent's card menu and drawer open a new run of it on the Runs page, and the Runs page has a Start agent button (page bar and each agent section heading) that opens a new run beside the list with the message box focused; the first message starts the run.
+In the app, an agent's card menu and drawer open a new run of it on the Runs page, and the Runs page has a Start agent button (page bar and each agent section heading). Since #283 it opens a new run beside the list under a dialog headed by the agent's mark and name, with an optional name field whose placeholder is a ready-made two-word name; Continue creates the run in the background and opens it as a chat. (Before #283 the new run opened with the message box focused and the first message started it.) Files can be attached to a run's messages, see [[run-chat-files]].
 
 **Identity key.** The Temporal signal-with-start key is `manual:<agentId>:<ms>:<uuid>`. The random UUID suffix was added before merge (8ebb73ca) because `manual:<agentId>:<ms>` would collide for two starts in the same millisecond. The frontend matches on the `manual:` prefix, so keep that prefix if you change the key. Live workflows were unaffected by the new key.
 
@@ -19,3 +20,4 @@ In the app, an agent's card menu and drawer open a new run of it on the Runs pag
 ## Timeline
 - 2026-12-18: Manual start of any enabled authored agent shipped, with `dispatchManual`, the `manual:` identity key, and the Runs page Start agent flow (nturov-codo-tech, [veloworkai/velo#274](https://github.com/veloworkai/velo/pull/274), merged 2026-12-18; endpoint details from the PR's packages/api/CLAUDE.md).
 - 2026-12-18: Identity key gained a random UUID suffix so same-millisecond starts stay apart (nturov-codo-tech, [PR comment](https://github.com/veloworkai/velo/pull/274#issuecomment-7843128279)).
+- 2026-12-18: PR #283 merged: `POST /agents/:id/run` takes an optional `name` (kept as `run_state.name`), and Start agent opens a naming dialog instead of the focused message box (Nikita Turov / nturov-codo-tech, [veloworkai/velo#283](https://github.com/veloworkai/velo/pull/283)).
