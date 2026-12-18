@@ -2,8 +2,9 @@
 id: agent-spend-limit
 title: "Agent monthly spend limit and how a wake is refused"
 tags: [billing, architecture, agents, gotcha]
-updated: 2026-12-05
+updated: 2026-12-18
 sources:
+  - https://github.com/veloworkai/velo/pull/275
   - https://github.com/veloworkai/velo/pull/261
   - https://github.com/veloworkai/velo/pull/258
 ---
@@ -15,9 +16,11 @@ Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a
 
 **Where it is set.**
 - A builder-authored agent: the builder's Spend limit row (above Web pages), or `monthlySpendLimitUsd` on create and update. Deploy is held while the amount doesn't parse.
+- Changing a limit needs the `agents:budget` permission, held by Admins only ([[roles-and-permissions]]). A Builder's save leaves the limit unchanged, and the builder shows the row read-only.
 - System agents are capped too, through Settings: Memory › Collecting (the Librarian, `memory.collectingSpendLimit`), Memory › Dreaming (the Dreamer, `memory.tidySpendLimit`) and Runs › Watch (the Steward, `runs.watchSpendLimit`). These go through the `agent_spend_limit` settings store onto the anchor row's column. Setting a limit on a feature never turned on creates its anchor row, disabled. `PATCH /agents/:id` on a system agent accepts `enabled` and `monthlySpendLimitUsd`. Watch's first turn-on leaves an edited spend limit for Save.
 - Read it with the platform API's `get_agent_spend` ([[platform-api]]).
 
 ## Timeline
 - 2026-12-05: Per-agent monthly spend limit added: the column, the gates, the between-query check, the refusal subtype, Settings rows for the Librarian, Dreamer and Steward, the builder row and `get_agent_spend` (shahafa, [veloworkai/velo#258](https://github.com/veloworkai/velo/pull/258), merged).
 - 2026-12-05: Test runs exempted from the spend limit and the plan's run count (shahafa, [veloworkai/velo#261](https://github.com/veloworkai/velo/pull/261), open).
+- 2026-12-18: Setting spend limits restricted to Admins (`agents:budget`); Builders see the row read-only (nturov-codo-tech, [veloworkai/velo#275](https://github.com/veloworkai/velo/pull/275), merged 2026-12-18).
