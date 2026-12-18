@@ -18,10 +18,11 @@ In the app, an agent's card menu and drawer open a new run of it on the Runs pag
 
 **System agents keep the old path.** Only a schedule-mode system agent runs (Settings › Memory's Dream now), through `dispatchScheduled` under `manualFireKey` (`sched-<agentId>-manual-<ms>`); it takes no prompt (400) and any other system agent returns 400. See [[run-now-dispatches-in-request]].
 
-**Wording (proposed, open veloworkai/velo#288).** The first prompt line would read "Dana started this run; no event arrived…" instead of "…started this run by hand…", and the API error for a Velo agent not on a schedule would end "…can be started manually". The run's thread opens on "Started by Dana", or "Started manually" when no name was recorded. See [[ui-copy-conventions]].
+**Wording (veloworkai/velo#288, merged 2026-12-18).** The first prompt line reads "Dana started this run; no event arrived…" instead of "…started this run by hand…", and the API error for a Velo agent not on a schedule ends "…can be started manually". The run's thread opens on "Started by Dana", or "Started manually" when no name was recorded. See [[ui-copy-conventions]].
 
 ## Timeline
 - 2026-12-18: Manual start of any enabled authored agent shipped, with `dispatchManual`, the `manual:` identity key, and the Runs page Start agent flow (nturov-codo-tech, [veloworkai/velo#274](https://github.com/veloworkai/velo/pull/274), merged 2026-12-18; endpoint details from the PR's packages/api/CLAUDE.md).
 - 2026-12-18: Identity key gained a random UUID suffix so same-millisecond starts stay apart (nturov-codo-tech, [PR comment](https://github.com/veloworkai/velo/pull/274#issuecomment-7843128279)).
 - 2026-12-18: PR #283 merged: `POST /agents/:id/run` takes an optional `name` (kept as `run_state.name`), and Start agent opens a naming dialog instead of the focused message box (Nikita Turov / nturov-codo-tech, [veloworkai/velo#283](https://github.com/veloworkai/velo/pull/283)).
 - 2026-12-18: PR #288 (open) rewords manual starts from "by hand" to "started manually" / "Started by <name>" (shahafa, [veloworkai/velo#288](https://github.com/veloworkai/velo/pull/288)).
+- 2026-12-18: PR #288 merged into main (19:41 UTC): the "Started by <name>" / "Started manually" wording is live in the first prompt line, the thread and the API error (shahafa, [veloworkai/velo#288](https://github.com/veloworkai/velo/pull/288)).

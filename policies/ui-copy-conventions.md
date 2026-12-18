@@ -12,9 +12,10 @@ Each settings row's (i) tooltip is capped at 16 words, about two lines a person 
 
 Proposed in #243 only. The unmerged #243 asked for two more conventions: the tooltip says what the setting does for the person rather than what the system does, and the app's copy carries no em-dashes. #247 does not restate either, so treat them as unconfirmed.
 
-Proposed in open #288 (unmerged): a manual start is worded "Started by <name>", or "Started manually" when the start recorded no name. "By hand" and "Run by" are retired. #288 applies it to the run header and thread, the run graph's trigger card, the builder trigger card, the agent drawer ("Only when started manually"), a manual draft's test label, the agent's first prompt line and the API error. See [[manual-agent-start]]. Treat it as the intended wording until #288 merges.
+**Manual starts (veloworkai/velo#288, merged 2026-12-18).** A manual start is worded "Started by <name>", or "Started manually" when the start recorded no name. "By hand" and "Run by" are retired. #288 applies it to the run header ("Run by Dana" became "Started by Dana"), the run thread's first line and the run graph's trigger card (the thread's detail no longer repeats the name as "From"), the builder trigger card, the agent drawer ("Only when started manually"), a manual draft's test label, the agent's first prompt line ("Dana started this run; no event arrived…") and the API error for a Velo agent that is not on a schedule ("…can be started manually"). See [[manual-agent-start]].
 
 ## Timeline
 - 2026-11-29: Conventions stated in the PR description (tomer-codo, [veloworkai/velo#243](https://github.com/veloworkai/velo/pull/243)).
 - 2026-11-30: #247 merged: settings copy is shorter, with the (i) budget at 16 words (shahafa, [veloworkai/velo#247](https://github.com/veloworkai/velo/pull/247)).
 - 2026-12-18: PR #288 (open) proposes the "Started by <name>" / "Started manually" wording across the product, replacing "by hand" (shahafa, [veloworkai/velo#288](https://github.com/veloworkai/velo/pull/288)).
+- 2026-12-18: PR #288 merged into main (19:41 UTC): the manual-start wording is in force across the product (shahafa, [veloworkai/velo#288](https://github.com/veloworkai/velo/pull/288)).
