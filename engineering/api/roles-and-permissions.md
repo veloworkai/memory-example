@@ -4,6 +4,7 @@ title: "Roles and permissions: Operator, Builder, Admin"
 tags: [api, auth, permissions, architecture, gotcha]
 updated: 2026-12-18
 sources:
+  - https://github.com/veloworkai/velo/pull/282
   - https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410
   - https://github.com/veloworkai/velo/pull/275
 ---
@@ -28,8 +29,11 @@ Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and
 
 **Frontend.** `PermissionsProvider`, `useCan` and `RequirePermission` gate nav, pages and controls; Settings is admin-only. A 403 refreshes the token (at most every 30s, concurrent 403s share one refresh and retry under the new token), and a permissions change revalidates the app without a reload.
 
+**Landing page.** After sign-in an Operator lands on Runs (`/runs`); Builders and Admins land on Overview (`/overview`). The rule is `landingPath(permissions)` in `auth/paths.ts`: `/overview` for anyone with `agents:manage`, else `/runs`. It is keyed on the permission, not the role slug, per the frontend's permissions convention. The root loader redirects `/` by it, from the permissions it already read; the redirect is not in the index route's own loader because that would read the session in parallel with root's, and a WorkOS refresh token is single-use. `index.tsx` applies the same rule for in-app navigation to `/`, `/login` and `/callback` return to `/`, and sign-up and onboarding still go to Overview since whoever makes a workspace is its admin. PR #282 said it was not yet tried in a browser.
+
 **Known gaps (stated in the PR).** Run detail still shows each step's connector calls to Operators, although the org-wide Audit Log is hidden from them. Overview is scoped to the agents the viewer reaches; runs of deleted agents show only to admins and org API keys.
 
 ## Timeline
 - 2026-12-18: Roles and permissions shipped: three roles, global default-deny guard, per-operation Platform API permissions, frontend gating, and the WorkOS rollout moving every `member` to `builder` (nturov-codo-tech, [veloworkai/velo#275](https://github.com/veloworkai/velo/pull/275), merged 2026-12-18).
 - 2026-12-18: Review findings fixed before merge: the permission cache evicts only its oldest entry; permission checks given no permissions fail closed; concurrent 403s share one token refresh (nturov-codo-tech, [PR comment](https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410)).
+- 2026-12-18: Operators now land on Runs; Builders and Admins keep Overview (shahafa / Shahaf Shaked, [veloworkai/velo#282](https://github.com/veloworkai/velo/pull/282), merged 2026-12-18).
