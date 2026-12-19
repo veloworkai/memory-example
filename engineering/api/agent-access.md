@@ -2,15 +2,16 @@
 id: agent-access
 title: "Agent access: who reaches an agent (agent_access)"
 tags: [agents, access, api, permissions]
-updated: 2026-12-18
+updated: 2026-12-19
 sources:
+  - https://github.com/veloworkai/velo/pull/294
   - https://github.com/veloworkai/velo/pull/275
   - https://github.com/veloworkai/velo/pull/274#issuecomment-7843128279
   - https://github.com/veloworkai/velo/pull/274#issuecomment-7843003089
   - https://github.com/veloworkai/velo/pull/274#issuecomment-7842956676
   - https://github.com/veloworkai/velo/pull/274
 ---
-Merged in veloworkai/velo#274 (2026-12-18). `agent_access` rows say who reaches an agent: everyone, or the people listed. The creator and admins always reach it, and so do system agents (they are Velo features, not something a person built). Whoever reaches an agent may use it and change it, **including its access**. Everyone else no longer sees the agent, its runs, its audit log or its tests, in the app or the platform API; they get a 404. The builder's pane has an Access row: Everyone or Specific people. What a person may do with an agent they reach is decided separately by their role's permissions ([[roles-and-permissions]]); since #275 "may change it" also needs `agents:manage`.
+Merged in veloworkai/velo#274 (2026-12-18). `agent_access` rows say who reaches an agent: everyone, or the people listed. The creator and admins always reach it, and so do system agents (they are Velo features, not something a person built). Whoever reaches an agent may use it and change it, **including its access**. Everyone else no longer sees the agent, its runs, its audit log or its tests, in the app or the platform API; they get a 404. The builder's pane has an Access row, which since #294 is a checkbox list of the org's members (it was Everyone / Specific people tabs). All members are ticked by default, with Select none and Select all in the heading. Ticking every member stores *everyone*, so people who join later reach the agent too. The owner is listed first, ticked and fixed. A picked person who has left the org shows as "Former member" until unticked, and a search box appears from 6 members. What a person may do with an agent they reach is decided separately by their role's permissions ([[roles-and-permissions]]); since #275 "may change it" also needs `agents:manage`.
 
 Where it lives (API): `agents/access/agent-access.service.ts` decides reach in one query; `visible-agents.ts` (`ofUsableAgents`) is the same rule as SQL for table scopes; `RunAccessGuard` (`run-access.guard.ts`) returns 404 on `/runs/tasks/:id/*` for runs of agents the person does not reach.
 
@@ -25,3 +26,4 @@ Related: [[manual-agent-start]], [[trigger-follows-agent-reach]] (that note is a
 - 2026-12-18: Added the org-membership check on `PUT /agents/:id/access` and `POST /agents` (400 for non-members), replacing the "known gap" listed in the first description; existing names may stay, the creator is never checked (nturov-codo-tech, [PR comment](https://github.com/veloworkai/velo/pull/274#issuecomment-7843128279)).
 - 2026-12-18: Review bot noted the member check is skipped when WorkOS returns an empty member list, and that 122 of 152 files were not read line by line before merge (velo-github-connector bot, [review comment](https://github.com/veloworkai/velo/pull/274#issuecomment-7843003089)).
 - 2026-12-18: Role permissions layered on top of reach: reach still decides which agents a person sees; Operator/Builder/Admin decide what they may do (nturov-codo-tech, [veloworkai/velo#275](https://github.com/veloworkai/velo/pull/275), merged 2026-12-18).
+- 2026-12-19: The builder's Access row changed from Everyone / Specific people tabs to a member checkbox list: all ticked by default, ticking everyone stores *everyone*, owner fixed first, "Former member" for departed picks, search from 6 members (shahafa, [veloworkai/velo#294](https://github.com/veloworkai/velo/pull/294), merged 2026-12-19).

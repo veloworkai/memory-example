@@ -2,8 +2,9 @@
 id: dev-public-tunnel
 title: "Dev Public Tunnel"
 tags: [infra, dev-environment, webhooks]
-updated: 2026-12-07
+updated: 2026-12-19
 sources:
+  - https://github.com/veloworkai/velo/pull/297
   - https://github.com/veloworkai/velo/pull/259
   - https://github.com/veloworkai/velo/pull/259#issuecomment-7480928233
   - https://github.com/veloworkai/velo/commit/343a65b57b2a35ac0516963849c2ed40291def70
@@ -23,6 +24,8 @@ The dev tunnel that receives vendor webhooks and OAuth callbacks is the develope
 2. Run `pnpm tunnel:setup`. If Funnel is not enabled for the machine it prints Tailscale's enable link and waits. It then writes the Funnel URL as `OAUTH_REDIRECT_BASE` into the main checkout's `packages/api/.env.local` (`pnpm env:pull` does not overwrite it) and refreshes every worktree's env files, which copy that value.
 3. Point each vendor app's webhook and callback URLs at your `https://<machine>.<tailnet>.ts.net` address.
 
+**The tailnet policy is Terraform-owned.** It lives in `infra/modules/tailnet/main.tf`, and a `tofu apply` rewrites it from there, discarding edits made in the Tailscale admin console. The tunnel task checks that the machine has the `funnel` node attribute, so that attribute must be in the module: a `nodeAttrs` Funnel entry added only in the console was removed by a `tofu apply`, which broke `pnpm dev`'s public tunnel on dev machines. The module now carries `nodeAttrs = [{ target = ["autogroup:member"], attr = ["funnel"] }]`. Change tailnet policy in Terraform, not the console.
+
 **Gotchas.**
 - Two foreground `tailscale funnel`/serve processes on the same port fail with `listener already exists` (checked on Tailscale 1.104 and 1.106).
 - On macOS the `tailscale` command is a shell script that runs the real binary without `exec`, so a SIGTERM to the tunnel task used to leave the binary, and the Funnel, running. The last push before the merge (343a65b) fixed that: the tunnel task ends the Funnel, and the next dev of the same checkout clears a stale Funnel left on its own api port. When the stale Funnel's holder is another checkout that is down, the message names a `pkill` command.
@@ -38,3 +41,4 @@ The dev tunnel that receives vendor webhooks and OAuth callbacks is the develope
 - 2026-12-07: Superseded the ngrok design: the dev tunnel is now the machine's Tailscale Funnel, run in the foreground by `pnpm dev`; `pnpm tunnel:setup` added; `pnpm stack tunnel` / `--release` and the claim file removed (Nikita Turov, [veloworkai/velo#259](https://github.com/veloworkai/velo/pull/259), merged).
 - 2026-12-07: Last push 343a65b made the tunnel task end the Funnel on SIGTERM (macOS `tailscale` shell wrapper runs the binary without `exec`) and made the next dev of a checkout clear a stale Funnel on its own port (Nikita Turov, [commit 343a65b](https://github.com/veloworkai/velo/commit/343a65b57b2a35ac0516963849c2ed40291def70), veloworkai/velo#259).
 - 2026-12-07: The open medium review finding, that a SIGKILLed dev leaves the Funnel running, was accepted as a risk with no watchdog planned (nturov-codo-tech, [veloworkai/velo#259 comment](https://github.com/veloworkai/velo/pull/259#issuecomment-7480928233)).
+- 2026-12-19: A `tofu apply` rewrote the Terraform-owned tailnet policy and removed a console-added Funnel `nodeAttrs` entry, breaking the dev tunnel; PR #297 added `nodeAttrs` with the `funnel` attribute for `autogroup:member` to `infra/modules/tailnet/main.tf`. The follow-up `tofu apply` in `infra/` (expected to show only `module.tailnet.tailscale_acl.this` updating in place) was not confirmed done when recorded (shahafa, [veloworkai/velo#297](https://github.com/veloworkai/velo/pull/297), merged 2026-12-19).

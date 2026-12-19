@@ -2,8 +2,9 @@
 id: run-agents-on-opencode
 title: "Run agents on opencode instead of the Claude Agent SDK (veloworkai/velo#230)"
 tags: [agents, opencode, infra, decision]
-updated: 2026-11-30
+updated: 2026-12-19
 sources:
+  - https://github.com/veloworkai/velo/pull/296
   - https://github.com/veloworkai/velo/pull/230
 ---
 Merged into main on 2026-11-30 (veloworkai/velo#230): the agent container swaps the Claude Agent SDK for opencode, started as one `opencode serve` per wake and driven over `@opencode/client`. Reason: the SDK runs only Anthropic models, while opencode runs any provider's. Providers stay Anthropic (API key or Claude subscription) and Bedrock for now; OpenAI and choosing a model in Settings come in follow-up PRs.
@@ -25,6 +26,7 @@ Gotchas and changes:
 - `velo-shell` keeps secrets out of agent commands by accident, not by force: the same uid can read /proc/<pid>/environ. Subagents may start subagents, bounded by the wake deadline. opencode's own `websearch` is denied, so [[web-search-for-agent-runs]] is the only search.
 - Cutover (short downtime agreed): pause every agent Temporal Schedule, wait until nothing is RUNNING, merge, wait for both `deploy-api` and `deploy-agent`, smoke-test an API-key run, a Bedrock run and a park-and-wake run, then unpause. A run started while only one deploy has finished can lose its transcript.
 - Open after merge: Bedrock 5.5 is unverified on a live account (the only key at hand was rejected by AWS, on main too). To verify, set Amazon Bedrock with a valid ABSK key in eu-central-1 in Settings > Model on an account with Claude 5.5 access, and remove any Claude Code token because it outranks Bedrock. Expect COMPLETED, `model_usage` keyed `claude-<tier>-5-5` and non-zero cost. Also check eu-west-2, which may not be a source region for the `eu.` profiles. The emulated amd64 smoke test passed.
+- Client and server versions differ: `@opencode/client` is at 2.6.4 while the image's `opencode` stays pinned at 2.4.1 (`OPENCODE_VERSION`). Every client call the agent makes (model and skill lists, session create, synthetic, inbox list and cancel, a steered prompt, interrupt, wait, export, import, remove, the event stream) was run against a local 2.4.1 server and worked. No real model turn ran there, so the text and tool events of a live run under this pairing were untested, and the real-run check of the Smoke Test agent on the rebuilt `velo-agent` image was left unchecked at merge.
 
 See [[velo-agents-for-ticket-work]] for how agents are used.
 
@@ -33,3 +35,4 @@ See [[velo-agents-for-ticket-work]] for how agents are used.
 - 2026-11-30: Head pushed c8216ba to ed21e23 (five commits). The migration no longer renames and clears `sdk_session_id`; it adds `session_id` beside it and a later release drops the old column. Added the pricing-from-built-in-catalogue decision and the project-config, fetch-timeout, shell-secrets and unnamed-tool-call-redaction gotchas (Nikita Turov, commits 719bc5b, 456cf53, 05f0429, ed21e23 on [veloworkai/velo#230](https://github.com/veloworkai/velo/pull/230)).
 - 2026-11-30: Head pushed ed21e23 to 9de926e. A real subscription run reported $0, which supersedes the earlier "estimated at API price" statement. Added the Bedrock 5.5 model mapping and the subagent child-session accounting (Nikita Turov, commits aa1741c, ae91c31, f6981d9 on [veloworkai/velo#230](https://github.com/veloworkai/velo/pull/230)).
 - 2026-11-30: PR marked ready for review and merged into main; open items reduced to live Bedrock verification (nturov-codo-tech, [veloworkai/velo#230](https://github.com/veloworkai/velo/pull/230)).
+- 2026-12-19: Dependency upgrade merged with `@opencode/client` 2.4.5 → 2.6.4 and the image's opencode left at 2.4.1; client calls checked against a local 2.4.1 server only, with the real-run Smoke Test item unchecked (shahafa, [veloworkai/velo#296](https://github.com/veloworkai/velo/pull/296), merged 2026-12-19).
