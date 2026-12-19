@@ -2,8 +2,9 @@
 id: agent-spend-limit
 title: "Agent monthly spend limit and how a wake is refused"
 tags: [billing, architecture, agents, gotcha]
-updated: 2026-12-18
+updated: 2026-12-19
 sources:
+  - https://github.com/veloworkai/velo/pull/290
   - https://github.com/veloworkai/velo/pull/275
   - https://github.com/veloworkai/velo/pull/261
   - https://github.com/veloworkai/velo/pull/258
@@ -13,6 +14,8 @@ Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a
 **How a wake is refused.** `RunLimitsService.check` asks the plan's run limit first (a spent plan stops every agent, so it is the one to fix first) and then the agent's spend. It runs at dispatch, on retry, on a person's message and in `prepareTurn`. A retry or a message is refused with a 409. A refused wake is recorded by `recordRefusal` as a failed run with `durationMs: 0` and `subtype: 'spend_limit_exceeded'` (the plan's refusal is `quota_exceeded`). Refused rows count toward neither run totals nor spend. The agent stays enabled, the run restarts on its next trigger once the limit allows, and the limit resets at the start of the next UTC month. `isRefusedRunSubtype` and `REFUSED_RUN_SUBTYPES` in `@velo/shared` are the one list of refusal subtypes. The orchestrator, failed-answer attribution and the run timeline all read it.
 
 **Gotcha: a run can go over its limit by at most the query it was in.** The limit is checked before work, never mid-query. `decideQuery` also checks spend after every query (the transcript is drained first, so the sum includes that query). A spent agent's move is handed off to the next wake, `prepareTurn` refuses that wake, and the run fails on that node with its session kept. A spent agent gets no linger waiting for a person's next message.
+
+**Live spend does not count toward the limit.** A running query's spend so far is shown on the run (`live_cost_usd`), but the limit, the between-query check and every report read the totals alone, see [[run-live-spend]]. A wake that ends with no result folds the live spend into the totals, so a killed container's spend now counts toward the month.
 
 **Where it is set.**
 - A builder-authored agent: the builder's Spend limit row (above Web pages), or `monthlySpendLimitUsd` on create and update. Deploy is held while the amount doesn't parse.
@@ -24,3 +27,4 @@ Every agent can carry a monthly spend limit: `agents.monthly_spend_limit_usd`, a
 - 2026-12-05: Per-agent monthly spend limit added: the column, the gates, the between-query check, the refusal subtype, Settings rows for the Librarian, Dreamer and Steward, the builder row and `get_agent_spend` (shahafa, [veloworkai/velo#258](https://github.com/veloworkai/velo/pull/258), merged).
 - 2026-12-05: Test runs exempted from the spend limit and the plan's run count (shahafa, [veloworkai/velo#261](https://github.com/veloworkai/velo/pull/261), open).
 - 2026-12-18: Setting spend limits restricted to Admins (`agents:budget`); Builders see the row read-only (nturov-codo-tech, [veloworkai/velo#275](https://github.com/veloworkai/velo/pull/275), merged 2026-12-18).
+- 2026-12-19: Live running cost shipped; the spend limit and reports still read the totals only, and a killed container's live spend is folded into the totals when its wake settles (shahafa / Shahaf Shaked, [veloworkai/velo#290](https://github.com/veloworkai/velo/pull/290), merged 2026-12-19).
