@@ -2,8 +2,9 @@
 id: roles-and-permissions
 title: "Roles and permissions: Operator, Builder, Admin"
 tags: [api, auth, permissions, architecture, gotcha]
-updated: 2026-12-18
+updated: 2026-12-20
 sources:
+  - https://github.com/veloworkai/velo/pull/299
   - https://github.com/veloworkai/velo/pull/282
   - https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410
   - https://github.com/veloworkai/velo/pull/275
@@ -19,7 +20,7 @@ Merged in veloworkai/velo#275 (2026-12-18). Velo has three roles, read from Work
 | Connectors | | read-only | yes |
 | Agent spend limits, model credentials, Settings | | | yes |
 
-Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and `agents:run`; Builder adds manage, skills, memory read/write, overview and audit; Admin holds all 12 environment permissions. Who reaches which agent ([[agent-access]]) is unchanged: permissions decide what a person may do with the agents they reach.
+Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and `agents:run`; Builder adds manage, skills, memory read/write, overview and audit; Admin holds all 12 environment permissions. Who reaches which agent ([[agent-access]]) is unchanged: permissions decide what a person may do with the agents they reach. `agents:run` covers starting an agent and retrying, messaging, archiving and deleting its runs (delete since veloworkai/velo#299, see [[run-delete]]), while `agents:manage` covers changing, testing and deleting the *agent* itself and its access.
 
 **Rollout.** The 12 permissions and the `builder` role were created in staging and prod before deploy, and every active `member` membership was moved to `builder` (37 in prod, 13 in staging) so nobody lost access. A `member` today is therefore an Operator, the narrowest role, and anyone who should build has to be set to Builder.
 
@@ -37,3 +38,4 @@ Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and
 - 2026-12-18: Roles and permissions shipped: three roles, global default-deny guard, per-operation Platform API permissions, frontend gating, and the WorkOS rollout moving every `member` to `builder` (nturov-codo-tech, [veloworkai/velo#275](https://github.com/veloworkai/velo/pull/275), merged 2026-12-18).
 - 2026-12-18: Review findings fixed before merge: the permission cache evicts only its oldest entry; permission checks given no permissions fail closed; concurrent 403s share one token refresh (nturov-codo-tech, [PR comment](https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410)).
 - 2026-12-18: Operators now land on Runs; Builders and Admins keep Overview (shahafa / Shahaf Shaked, [veloworkai/velo#282](https://github.com/veloworkai/velo/pull/282), merged 2026-12-18).
+- 2026-12-20: Deleting a run is gated by `agents:run`, so Operators can delete the runs of agents they reach (shahafa, [veloworkai/velo#299](https://github.com/veloworkai/velo/pull/299), merged 2026-12-20).
