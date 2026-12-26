@@ -1,16 +1,25 @@
 ---
-id: dev-worktree-gotchas
-title: "Dev Worktree Gotchas"
-tags: [infra, dev-environment, gotcha]
-updated: 2026-12-06
+type: System
+title: Dev Worktree Gotchas
+description: "Gotchas for the worktree stacks merged into main on 2026-12-02 as veloworkai/velo PR #248."
+tags:
+  - infra
+  - dev-environment
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-06
 sources:
-  - https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03
-  - https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed
-  - https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
-  - https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
-  - https://github.com/veloworkai/velo/pull/248
+  - resource: https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03
+  - resource: https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed
+  - resource: https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
+    title: veloworkai/velo#248
+  - resource: https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
+    title: veloworkai/velo#248
+  - resource: https://github.com/veloworkai/velo/pull/248
+    title: veloworkai/velo#248
 ---
-Gotchas for the worktree stacks merged into `main` on 2026-12-02 as veloworkai/velo PR #248. Mechanics are in [[dev-worktree-stacks]].
+Gotchas for the worktree stacks merged into `main` on 2026-12-02 as veloworkai/velo PR #248. Mechanics are in [dev-worktree-stacks](/engineering/infra/dev-worktree-stacks.md).
 
 - **`stack up --copy` shares real vendor accounts with the main checkout.** The copy is not changed, but its Temporal starts empty, so no agent Schedule fires until someone saves or runs that agent there. The mail poll runs in every stack, so a copied agent that mail triggers acts in both checkouts. Copy only when the main checkout is idle: with a run in flight, the worktree may later settle that copied run and remove the main checkout's exited container.
 - **Edit `.env.local`, not `.env`, for per-checkout values.** `.env.local` wins over `.env`, and `pnpm env:pull` rewrites `.env` but never `.env.local`. `pnpm infisical:bootstrap` now writes the Infisical credentials to `.env.local`; credentials an earlier run left in `.env` keep working.

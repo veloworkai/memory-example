@@ -1,13 +1,19 @@
 ---
-id: runbook-rollback
+type: Runbook
 title: "Runbook: roll back a release"
-tags: [runbook, releases]
-updated: 2026-11-29
+description: Re-run the release workflow with the previous tag.
+tags:
+  - runbook
+  - releases
+generated:
+  by: process:velo-librarian
+  at: 2026-11-29
 sources:
-  - https://github.com/veloworkai/velo/pull/239
+  - resource: https://github.com/veloworkai/velo/pull/239
+    title: veloworkai/velo#239
 ---
-1. Re-run the `release` workflow with the previous tag. It takes about 6 minutes. Exception: a commit from before the Drizzle switch fails at the migrate step, because the migrate command is now `db:migrate:deploy`; see [[runbook-drizzle-migration-deploy]] for that rollback.
-2. If the release ran a migration, check [[migration-approval]]: only reversible migrations can roll back this way.
+1. Re-run the `release` workflow with the previous tag. It takes about 6 minutes. Exception: a commit from before the Drizzle switch fails at the migrate step, because the migrate command is now `db:migrate:deploy`; see [runbook-drizzle-migration-deploy](/ops/runbook-drizzle-migration-deploy.md) for that rollback.
+2. If the release ran a migration, check [migration-approval](/policies/migration-approval.md): only reversible migrations can roll back this way.
 3. Post in #incidents with what was rolled back and why.
 
 ## Timeline

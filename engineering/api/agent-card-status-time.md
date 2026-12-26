@@ -1,10 +1,18 @@
 ---
-id: agent-card-status-time
+type: System
 title: Agent card status is dated by the run it speaks of
-tags: [agents, frontend, platform-api, gotcha]
-updated: 2026-12-08
+description: "An agent's card status comes from its instances: running if any instance is RUNNING, else error if any is FAILED (an unresolved failure stays flagged, even when newer runs completed on another instance), else idle."
+tags:
+  - agents
+  - frontend
+  - platform-api
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-08
 sources:
-  - https://github.com/veloworkai/velo/pull/265
+  - resource: https://github.com/veloworkai/velo/pull/265
+    title: veloworkai/velo#265
 ---
 An agent's card status comes from its instances: `running` if any instance is RUNNING, else `error` if any is FAILED (an unresolved failure stays flagged, even when newer runs completed on another instance), else `idle`. A COMPLETED-only agent reads idle ("done, not alarming"). `lastRunId` is the run the status speaks of: the running one, else the failed one, else the latest.
 

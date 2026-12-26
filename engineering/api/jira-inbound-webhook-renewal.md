@@ -1,11 +1,20 @@
 ---
-id: jira-inbound-webhook-renewal
-title: "Jira inbound webhook renewal"
-tags: [jira, connectors, webhooks, gotcha]
-updated: 2026-12-05
+type: System
+title: Jira inbound webhook renewal
+description: Atlassian deletes a Jira dynamic webhook 30 days after it is registered or extended, after which Jira triggers silently stop.
+tags:
+  - jira
+  - connectors
+  - webhooks
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-05
 sources:
-  - https://github.com/veloworkai/velo/pull/260
-  - https://github.com/veloworkai/velo/pull/89
+  - resource: https://github.com/veloworkai/velo/pull/260
+    title: veloworkai/velo#260
+  - resource: https://github.com/veloworkai/velo/pull/89
+    title: veloworkai/velo#89
 ---
 Atlassian deletes a Jira dynamic webhook 30 days after it is registered or extended, after which Jira triggers silently stop. Until PR #260 nothing renewed Velo's webhook: it was registered only at install, on an agent-identity change, and from the Connectors drawer button, so an org nobody touched for a month stopped receiving Jira triggers.
 
@@ -20,7 +29,7 @@ How the webhook is set up: there is one dynamic webhook per org, scoped by JQL `
 
 **Known limitation:** Jira has no `teardownWebhooks` on disconnect. When two orgs connect the same Atlassian site their webhooks collide, and a teardown would delete the other org's webhook. That collision still exists: a renewal that re-registers for one org replaces the other org's webhook, as connecting does today.
 
-This is separate from outbound customer webhooks, see [[webhook-delivery]].
+This is separate from outbound customer webhooks, see [webhook-delivery](/engineering/api/webhook-delivery.md).
 
 ## Timeline
 - 2026-12-05: PR #260 merged. Jira webhooks are now renewed from `reconcileWebhooks` (extend in place within 7 days of expiry, re-register when gone or stale), and the "needs a background cron" warning was removed from `prerequisites.md` (shahafa, [veloworkai/velo#260](https://github.com/veloworkai/velo/pull/260)).

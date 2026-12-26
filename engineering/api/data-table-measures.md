@@ -1,12 +1,21 @@
 ---
-id: data-table-measures
+type: System
 title: "Data-table measures: shown-only numeric values per row"
-tags: [api, data-table, convention, memory, gotcha]
-updated: 2026-12-18
+description: GET /tables/:key definitions may carry measures beside the boolean computed values (data-table-computed-values).
+tags:
+  - api
+  - data-table
+  - convention
+  - memory
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-18
 sources:
-  - https://github.com/veloworkai/velo/pull/276
+  - resource: https://github.com/veloworkai/velo/pull/276
+    title: veloworkai/velo#276
 ---
-`GET /tables/:key` definitions may carry `measures` beside the boolean `computed` values ([[data-table-computed-values]]). A measure is a numeric SQL expression per row, named in plain text like a computed value, for a figure the row's own table does not store. It is typed `number | null` on the generated `<Key>Row`.
+`GET /tables/:key` definitions may carry `measures` beside the boolean `computed` values ([data-table-computed-values](/engineering/api/data-table-computed-values.md)). A measure is a numeric SQL expression per row, named in plain text like a computed value, for a figure the row's own table does not store. It is typed `number | null` on the generated `<Key>Row`.
 
 Rules:
 - **Shown only.** A sort, filter or facet on a measure is a 400, because it is not in `columns`.

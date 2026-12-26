@@ -1,18 +1,26 @@
 ---
-id: agent-memories-gotchas
+type: System
 title: Agent memories - known limits and rollout caution
-tags: [memory, agents, gotcha]
-updated: 2026-12-08
+description: "Per PR #266 (merged 2026-12-08), the author lists these known limits of agent-memories."
+tags:
+  - memory
+  - agents
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-08
 sources:
-  - https://github.com/veloworkai/velo/pull/266
-  - https://github.com/veloworkai/velo/pull/266#issuecomment-7516084454
+  - resource: https://github.com/veloworkai/velo/pull/266
+    title: veloworkai/velo#266
+  - resource: https://github.com/veloworkai/velo/pull/266#issuecomment-7516084454
+    title: veloworkai/velo#266
 ---
-Per PR #266 (merged 2026-12-08), the author lists these known limits of [[agent-memories]]:
+Per PR #266 (merged 2026-12-08), the author lists these known limits of [agent-memories](/engineering/api/agent-memories.md):
 - A conversation keeps the list of memories it started with; later writes do not reach it.
 - `MEMORY.md` lags a person's own GitHub commit until Velo's next commit to the folder (runs never read it).
 - The 200-note cap can be passed by a few notes under concurrent creates.
 - Secret masking is prefix-based, so a secret without a known prefix is not masked.
-- Prompt injection: an agent-written `org` memory reaches every run's first prompt and nothing enforces that it holds for every agent. The guard is prompt wording only; the review bot's finding was resolved by a person (shahafa) when the PR merged with the guards as they were, and the risk remains; see [[agent-memories-prompt-guards-not-trust-layer]].
+- Prompt injection: an agent-written `org` memory reaches every run's first prompt and nothing enforces that it holds for every agent. The guard is prompt wording only; the review bot's finding was resolved by a person (shahafa) when the PR merged with the guards as they were, and the risk remains; see [agent-memories-prompt-guards-not-trust-layer](/decisions/agent-memories-prompt-guards-not-trust-layer.md).
 
 Rollout: with the merge, authored agents in every org with Memory on can start committing to `agent-memories/` in that org's vault repository. The author says a side-stack check is worth doing before prod.
 

@@ -1,23 +1,36 @@
 ---
-id: dev-public-tunnel
-title: "Dev Public Tunnel"
-tags: [infra, dev-environment, webhooks]
-updated: 2026-12-19
+type: System
+title: Dev Public Tunnel
+description: The dev tunnel that receives vendor webhooks and OAuth callbacks is the developer machine's Tailscale Funnel.
+tags:
+  - infra
+  - dev-environment
+  - webhooks
+generated:
+  by: process:velo-librarian
+  at: 2026-12-19
 sources:
-  - https://github.com/veloworkai/velo/pull/297
-  - https://github.com/veloworkai/velo/pull/259
-  - https://github.com/veloworkai/velo/pull/259#issuecomment-7480928233
-  - https://github.com/veloworkai/velo/commit/343a65b57b2a35ac0516963849c2ed40291def70
-  - https://github.com/veloworkai/velo/pull/234
-  - https://github.com/veloworkai/velo/pull/236
-  - https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
-  - https://github.com/veloworkai/velo/pull/248
+  - resource: https://github.com/veloworkai/velo/pull/297
+    title: veloworkai/velo#297
+  - resource: https://github.com/veloworkai/velo/pull/259
+    title: veloworkai/velo#259
+  - resource: https://github.com/veloworkai/velo/pull/259#issuecomment-7480928233
+    title: veloworkai/velo#259
+  - resource: https://github.com/veloworkai/velo/commit/343a65b57b2a35ac0516963849c2ed40291def70
+  - resource: https://github.com/veloworkai/velo/pull/234
+    title: veloworkai/velo#234
+  - resource: https://github.com/veloworkai/velo/pull/236
+    title: veloworkai/velo#236
+  - resource: https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
+    title: veloworkai/velo#248
+  - resource: https://github.com/veloworkai/velo/pull/248
+    title: veloworkai/velo#248
 ---
 The dev tunnel that receives vendor webhooks and OAuth callbacks is the developer machine's Tailscale Funnel. It replaced ngrok when veloworkai/velo PR #259 was merged into `main` on 2026-12-07.
 
 **How it runs.** `pnpm dev` runs the `tunnel` task (`velo-tunnel`, `packages/scripts/src/tunnel.mjs`). It runs `tailscale funnel <api port>` in the foreground, so the api is public only while dev runs and the Funnel ends when dev stops. It prints `[tunnel] Funnel address: https://<machine>.<tailnet>.ts.net`, which is the public domain `pnpm cli` asks for.
 
-**Several checkouts.** Every checkout keeps the same `OAUTH_REDIRECT_BASE`, so inbound webhooks and vendor OAuth callbacks reach one checkout at a time. The first checkout whose dev starts holds the Funnel (on :443). Another checkout's dev waits and takes it once that dev stops. `pnpm wt ls` shows the holder, read from `tailscale funnel status --json`. While a worktree holds the Funnel the main checkout receives no webhooks, so tell the person first. The claim file and `pnpm stack tunnel` / `--release` from the ngrok design (PR #248) are removed. Related: [[dev-worktree-stacks]].
+**Several checkouts.** Every checkout keeps the same `OAUTH_REDIRECT_BASE`, so inbound webhooks and vendor OAuth callbacks reach one checkout at a time. The first checkout whose dev starts holds the Funnel (on :443). Another checkout's dev waits and takes it once that dev stops. `pnpm wt ls` shows the holder, read from `tailscale funnel status --json`. While a worktree holds the Funnel the main checkout receives no webhooks, so tell the person first. The claim file and `pnpm stack tunnel` / `--release` from the ngrok design (PR #248) are removed. Related: [dev-worktree-stacks](/engineering/infra/dev-worktree-stacks.md).
 
 **Setup, once per clone.**
 1. Have the Tailscale app running and signed in, with its CLI on `PATH` (macOS: Tailscale › Settings › Install CLI).

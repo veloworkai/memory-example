@@ -1,31 +1,43 @@
 ---
-id: dev-worktree-stacks
-title: "Dev Worktree Stacks"
-tags: [infra, dev-environment, tooling]
-updated: 2026-12-07
+type: System
+title: Dev Worktree Stacks
+description: "Merged into main on 2026-12-02 as veloworkai/velo PR #248 (authored by Nikita Turov, merged by shahafa): a git worktree can run the whole Velo app beside the main checkout, each on its own ports with its own Postgres and Temporal."
+tags:
+  - infra
+  - dev-environment
+  - tooling
+generated:
+  by: process:velo-librarian
+  at: 2026-12-07
 sources:
-  - https://github.com/veloworkai/velo/pull/259
-  - https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03
-  - https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed
-  - https://github.com/veloworkai/velo/commit/00700fa9a3205e5b496c6ce57f624ce2583b93ba
-  - https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
-  - https://github.com/veloworkai/velo/pull/236
-  - https://github.com/veloworkai/velo/pull/234
-  - https://github.com/veloworkai/velo/pull/248#discussion_r4751220325
-  - https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
+  - resource: https://github.com/veloworkai/velo/pull/259
+    title: veloworkai/velo#259
+  - resource: https://github.com/veloworkai/velo/commit/aaa0031a9f039d996f96770524c24d22bbed0e03
+  - resource: https://github.com/veloworkai/velo/commit/0381afb3205cbaf714387fe25d0cd80e45d6a6ed
+  - resource: https://github.com/veloworkai/velo/commit/00700fa9a3205e5b496c6ce57f624ce2583b93ba
+  - resource: https://github.com/veloworkai/velo/pull/248#issuecomment-7345783317
+    title: veloworkai/velo#248
+  - resource: https://github.com/veloworkai/velo/pull/236
+    title: veloworkai/velo#236
+  - resource: https://github.com/veloworkai/velo/pull/234
+    title: veloworkai/velo#234
+  - resource: https://github.com/veloworkai/velo/pull/248#discussion_r4751220325
+    title: veloworkai/velo#248
+  - resource: https://github.com/veloworkai/velo/pull/248#issuecomment-7305399774
+    title: veloworkai/velo#248
 ---
 Merged into `main` on 2026-12-02 as veloworkai/velo PR #248 (authored by Nikita Turov, merged by shahafa): a git worktree can run the whole Velo app beside the main checkout, each on its own ports with its own Postgres and Temporal. It supersedes the earlier PRs #234 (`pnpm dev:env`, a whole compose stack per checkout, by shahafa) and #236 (`pnpm wt`, worktrees sharing the main checkout's compose stack, by Nikita Turov), both of which were closed without merging on 2026-12-01 after #236 noted they overlapped and only one should merge. `pnpm dev` still runs the app as before.
 
 **Two commands, split on purpose.**
 - `pnpm wt new | ls | rm` manages worktrees: the checkout and its env files. It never touches containers and does not run `pnpm install`. A new branch starts from `--base` (default `origin/main`) at `<main>.worktrees/<branch>`.
-- `pnpm stack up | dev | down | rm | info` manages the containers and data of the checkout it runs in. `up` also runs `pnpm install`; `dev` is `up` then `pnpm dev`. It also works in a worktree made by `git worktree add` or by Claude Code. The public tunnel is no longer a stack command (`pnpm stack tunnel` was removed in PR #259); see [[dev-public-tunnel]].
+- `pnpm stack up | dev | down | rm | info` manages the containers and data of the checkout it runs in. `up` also runs `pnpm install`; `dev` is `up` then `pnpm dev`. It also works in a worktree made by `git worktree add` or by Claude Code. The public tunnel is no longer a stack command (`pnpm stack tunnel` was removed in PR #259); see [dev-public-tunnel](/engineering/infra/dev-public-tunnel.md).
 - Both tools use Node built-ins only (`node:util` `parseEnv`), so they run in a new worktree before its install. They need Node 22 or later (CI runs Node 24), but the root `package.json` no longer pins it: `engines.node >=22` was added in push d5cbf1d and removed again in the last push before the merge (0381afb, "Update package.json"). The merged PR description still says it is pinned in `engines`; the removal is the later state.
 
 **Slots and ports.** Each checkout has a slot, and every port is its default + 10·slot. The main checkout is slot 0 and keeps today's ports (frontend 4200, api 4201, Postgres 5432, database studio 4983, Temporal 7233, Temporal UI 8088). A worktree takes the lowest free slot (1 to 50): slot 1 serves the frontend on 4210, the api on 4211 and Postgres on 5442. The slot is `VELO_ENV_SLOT` in the root `.env`.
 
 **Containers and secrets.** The main checkout runs the whole compose file. A worktree runs its own Postgres, Temporal and Temporal UI under its own compose project (`velo-<name>`) and uses the main checkout's Infisical, so connector secrets and model credentials are the same everywhere. A worktree's `pnpm stack up` (and `dev`) starts the main checkout's containers when any is missing or stopped, and in any checkout `stack up` bootstraps that Infisical when it rejects the main checkout's credentials. A bootstrapped Infisical is empty: model credentials and connector apps must be added again. Each worktree builds its own agent image `velo-agent:<name>`. `docker-compose.yml` takes `COMPOSE_PROJECT_NAME`, and the Postgres, Temporal and Temporal UI ports take `VELO_*_PORT`, defaulting to the old values. Redis (6379) and Infisical (8080) keep fixed ports on purpose: only the main checkout runs them, and nothing set a per-stack port for them, so keeping them parametrised would have suggested each stack has its own. Postgres has a healthcheck.
 
-**Data.** `stack up` runs `db:generate` and the migrations. A database that was never migrated gets the demo seed (only the Smoke Test agent can run), or with `--copy` a dump of the main checkout's database, rows unchanged. See [[dev-worktree-gotchas]] before using `--copy`.
+**Data.** `stack up` runs `db:generate` and the migrations. A database that was never migrated gets the demo seed (only the Smoke Test agent can run), or with `--copy` a dump of the main checkout's database, rows unchanged. See [dev-worktree-gotchas](/engineering/infra/dev-worktree-gotchas.md) before using `--copy`.
 
 **Env files.** Every api entry point (Nest app, worker, migrations, seed, drizzle-kit) and the cli load `.env.local` ahead of `.env` (`ENV_FILES`). The slot goes in the root `.env`; ports go in gitignored `.env.local` files. `pnpm env:pull` never touches them. A worktree copies each pulled env file it lacks from the main checkout.
 

@@ -1,13 +1,25 @@
 ---
-id: roles-and-permissions
+type: System
 title: "Roles and permissions: Operator, Builder, Admin"
-tags: [api, auth, permissions, architecture, gotcha]
-updated: 2026-12-20
+description: Merged in veloworkai/velo#275 (2026-12-18).
+tags:
+  - api
+  - auth
+  - permissions
+  - architecture
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-20
 sources:
-  - https://github.com/veloworkai/velo/pull/299
-  - https://github.com/veloworkai/velo/pull/282
-  - https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410
-  - https://github.com/veloworkai/velo/pull/275
+  - resource: https://github.com/veloworkai/velo/pull/299
+    title: veloworkai/velo#299
+  - resource: https://github.com/veloworkai/velo/pull/282
+    title: veloworkai/velo#282
+  - resource: https://github.com/veloworkai/velo/pull/275#issuecomment-7845812410
+    title: veloworkai/velo#275
+  - resource: https://github.com/veloworkai/velo/pull/275
+    title: veloworkai/velo#275
 ---
 Merged in veloworkai/velo#275 (2026-12-18). Velo has three roles, read from WorkOS roles and permissions:
 
@@ -20,13 +32,13 @@ Merged in veloworkai/velo#275 (2026-12-18). Velo has three roles, read from Work
 | Connectors | | read-only | yes |
 | Agent spend limits, model credentials, Settings | | | yes |
 
-Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and `agents:run`; Builder adds manage, skills, memory read/write, overview and audit; Admin holds all 12 environment permissions. Who reaches which agent ([[agent-access]]) is unchanged: permissions decide what a person may do with the agents they reach. `agents:run` covers starting an agent and retrying, messaging, archiving and deleting its runs (delete since veloworkai/velo#299, see [[run-delete]]), while `agents:manage` covers changing, testing and deleting the *agent* itself and its access.
+Priority in WorkOS is admin > builder > member. Operator holds `agents:read` and `agents:run`; Builder adds manage, skills, memory read/write, overview and audit; Admin holds all 12 environment permissions. Who reaches which agent ([agent-access](/engineering/api/agent-access.md)) is unchanged: permissions decide what a person may do with the agents they reach. `agents:run` covers starting an agent and retrying, messaging, archiving and deleting its runs (delete since veloworkai/velo#299, see [run-delete](/engineering/api/run-delete.md)), while `agents:manage` covers changing, testing and deleting the *agent* itself and its access.
 
 **Rollout.** The 12 permissions and the `builder` role were created in staging and prod before deploy, and every active `member` membership was moved to `builder` (37 in prod, 13 in staging) so nobody lost access. A `member` today is therefore an Operator, the narrowest role, and anyone who should build has to be set to Builder.
 
 **App API enforcement.** A global `PermissionGuard` (default deny) reads the session token's `permissions` claim. Every route must declare `@RequirePermission` or `@AnyMember`; a wiring test fails on an undeclared route. Finer checks (spend limit via `agents:budget`, system agents via `settings:manage`, chat agents, per-table reads, settings writes) use `demandPermission`, which fails closed: `AgentsService` and `ChatService` default `permissions` to `[]`, so a caller that omits it holds nothing.
 
-**Platform API and MCP.** Every Platform API operation declares a permission, checked on REST and MCP, and `tools/list` hides what the caller lacks ([[platform-api]], [[platform-api-auth]]). `/mcp/user` requires `memory:read`. `PermissionResolver` resolves OAuth callers through WorkOS membership, an org API key by the key's own permissions, and a user API key by key ∩ owner. API keys may carry only agents read/run/manage/budget, skills, overview and audit.
+**Platform API and MCP.** Every Platform API operation declares a permission, checked on REST and MCP, and `tools/list` hides what the caller lacks ([platform-api](/engineering/api/platform-api.md), [platform-api-auth](/engineering/api/platform-api-auth.md)). `/mcp/user` requires `memory:read`. `PermissionResolver` resolves OAuth callers through WorkOS membership, an org API key by the key's own permissions, and a user API key by key ∩ owner. API keys may carry only agents read/run/manage/budget, skills, overview and audit.
 
 **Frontend.** `PermissionsProvider`, `useCan` and `RequirePermission` gate nav, pages and controls; Settings is admin-only. A 403 refreshes the token (at most every 30s, concurrent 403s share one refresh and retry under the new token), and a permissions change revalidates the app without a reload.
 

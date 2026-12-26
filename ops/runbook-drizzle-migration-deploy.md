@@ -1,12 +1,20 @@
 ---
-id: runbook-drizzle-migration-deploy
+type: Runbook
 title: "Runbook: deploying the Prisma to Drizzle switch (and rolling it back)"
-tags: [runbook, releases, database, infra]
-updated: 2026-11-29
+description: Steps for the one-time cutover (see move-api-from-prisma-to-drizzle).
+tags:
+  - runbook
+  - releases
+  - database
+  - infra
+generated:
+  by: process:velo-librarian
+  at: 2026-11-29
 sources:
-  - https://github.com/veloworkai/velo/pull/239
+  - resource: https://github.com/veloworkai/velo/pull/239
+    title: veloworkai/velo#239
 ---
-Steps for the one-time cutover (see [[move-api-from-prisma-to-drizzle]]):
+Steps for the one-time cutover (see [move-api-from-prisma-to-drizzle](/decisions/move-api-from-prisma-to-drizzle.md)):
 1. Freeze schema changes on `main` until the Drizzle PR merges.
 2. Check that prod's newest finished Prisma migration is `20261125120000_agent_created_by_run_triggered_by` and that no row has both `finished_at` and `rolled_back_at` null. If prod is behind, deploy current `main` first.
 3. Optionally take an RDS snapshot.
@@ -17,7 +25,7 @@ Gotcha: the deploy workflow copies the current `velo-migrate` task definition an
 
 Downtime is optional: the upgrade changes no app tables, it only creates Drizzle's bookkeeping table and one row, and old Prisma tasks keep working during the rolling deploy.
 
-Rollback: point the API and worker services back to their previous task definition revisions. Alternatively revert `services.tf` with `tofu apply` first, then redeploy. Re-running the workflow on an old commit fails at the migrate step, because that command is now `db:migrate:deploy`. General rollback: [[runbook-rollback]].
+Rollback: point the API and worker services back to their previous task definition revisions. Alternatively revert `services.tf` with `tofu apply` first, then redeploy. Re-running the workflow on an old commit fails at the migrate step, because that command is now `db:migrate:deploy`. General rollback: [runbook-rollback](/ops/runbook-rollback.md).
 
 ## Timeline
 - 2026-11-29: Created from the PR description (shahafa, [veloworkai/velo#239](https://github.com/veloworkai/velo/pull/239)).

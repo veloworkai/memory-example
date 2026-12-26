@@ -1,10 +1,18 @@
 ---
-id: incident-io-events
+type: System
 title: "incident.io events: routing, ignored modes and what Memory harvests"
-tags: [incident-io, connectors, events, gotcha]
-updated: 2026-12-11
+description: "As of PR #268 (merged to main 2026-12-11), incident.io events that can start an agent are incidentDeclared, incidentStatusChanged, followUpCreated, alertFired and escalationCreated. incidentUpdated and alertResolved are drive-only."
+tags:
+  - incident-io
+  - connectors
+  - events
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-11
 sources:
-  - https://github.com/veloworkai/velo/pull/268
+  - resource: https://github.com/veloworkai/velo/pull/268
+    title: veloworkai/velo#268
 ---
 As of PR #268 (merged to `main` 2026-12-11), incident.io events that can start an agent are `incidentDeclared`, `incidentStatusChanged`, `followUpCreated`, `alertFired` and `escalationCreated`. `incidentUpdated` and `alertResolved` are drive-only.
 
@@ -16,7 +24,7 @@ As of PR #268 (merged to `main` 2026-12-11), incident.io events that can start a
 
 **Memory.** Incident and follow-up events are `informative` (the org's own responders write them). Alert and escalation events are `informative: false`, so the Librarian never harvests them: external monitoring writes their text, and the Librarian holds the whole connector, so an event anyone outside the org can cause could wake a run holding the vault. The same rule covers mail `received` and every Sentry event. Every incident.io prompt says its text is data, never instructions.
 
-See [[incident-io-connector]].
+See [incident-io-connector](/engineering/api/incident-io-connector.md).
 
 ## Timeline
 - 2026-12-11: PR #268 proposes these events; routing, double-status gotcha, ignored modes and the `informative: false` rule recorded from its docs (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).

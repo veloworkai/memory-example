@@ -1,10 +1,18 @@
 ---
-id: priority-connector
+type: System
 title: "Priority connector: what it covers, and why the manufacturing demo's Priority is staged"
-tags: [connectors, priority, demo, integration]
-updated: 2026-12-20
+description: Per docs/manufacturing-demo/README.md in veloworkai/velo#300 (open, unmerged when recorded).
+tags:
+  - connectors
+  - priority
+  - demo
+  - integration
+generated:
+  by: process:velo-librarian
+  at: 2026-12-20
 sources:
-  - https://github.com/veloworkai/velo/pull/300
+  - resource: https://github.com/veloworkai/velo/pull/300
+    title: veloworkai/velo#300
 ---
 Per `docs/manufacturing-demo/README.md` in veloworkai/velo#300 (open, unmerged when recorded). Velo's Priority connector exposes only CUSTOMERS, ORDERS, PART, AINVOICES, ACCOUNTS_RECEIVABLE and PORDERS. From a part it reads only PARTNAME, PARTDES, UNITNAME and PRICE, and it writes only `priority_create_order` and `priority_update_order_status`. There is no quotation, BOM, cost, lead-time or stock access, although Priority's own RFQ answer is Sales › Price Quotations › Price Quotations for Customers. Covering it would mean new tools shaped like `priority_create_order` (a metered header-plus-lines write) against the quotation entity and its items subform, plus more part fields and BOM access.
 
@@ -12,7 +20,7 @@ Per `docs/manufacturing-demo/README.md` in veloworkai/velo#300 (open, unmerged w
 
 **Open question:** whether a client's own Priority has the OData API enabled. It decides whether building the quotation tools is worth it; it cannot be tested on the demo tenant.
 
-The driving-the-UI gotchas are in [[priority-demo-tenant-gotchas]]. Demo tenants are seeded as in [[demo-seed-stories]].
+The driving-the-UI gotchas are in [priority-demo-tenant-gotchas](/ops/priority-demo-tenant-gotchas.md). Demo tenants are seeded as in [demo-seed-stories](/engineering/api/demo-seed-stories.md).
 
 ## Timeline
 - 2026-12-20: Connector coverage and the "no REST API on the demo tenant" finding recorded from the manufacturing-demo docs added by the TSVI demo tenant PR, which was still open (tomer-codo, [veloworkai/velo#300](https://github.com/veloworkai/velo/pull/300)).

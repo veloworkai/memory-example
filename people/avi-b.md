@@ -1,8 +1,13 @@
 ---
-id: avi-b
-title: "Avi B"
-tags: [people, support]
-updated: 2026-10-19
+type: People Fact
+title: Avi B
+description: "Owns #support-escalations and the escalation triage process."
+tags:
+  - people
+  - support
+generated:
+  by: process:velo-librarian
+  at: 2026-10-19
 ---
 Support lead. Owns #support-escalations and the escalation triage process. Escalations that are bugs become Linear issues in the Platform team.
 

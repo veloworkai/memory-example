@@ -1,11 +1,20 @@
 ---
-id: run-agents-on-opencode
-title: "Run agents on opencode instead of the Claude Agent SDK (veloworkai/velo#230)"
-tags: [agents, opencode, infra, decision]
-updated: 2026-12-19
+type: Decision
+title: Run agents on opencode instead of the Claude Agent SDK (veloworkai/velo#230)
+description: "Merged into main on 2026-11-30 (veloworkai/velo#230): the agent container swaps the Claude Agent SDK for opencode, started as one opencode serve per wake and driven over @opencode/client."
+tags:
+  - agents
+  - opencode
+  - infra
+  - decision
+generated:
+  by: process:velo-librarian
+  at: 2026-12-19
 sources:
-  - https://github.com/veloworkai/velo/pull/296
-  - https://github.com/veloworkai/velo/pull/230
+  - resource: https://github.com/veloworkai/velo/pull/296
+    title: veloworkai/velo#296
+  - resource: https://github.com/veloworkai/velo/pull/230
+    title: veloworkai/velo#230
 ---
 Merged into main on 2026-11-30 (veloworkai/velo#230): the agent container swaps the Claude Agent SDK for opencode, started as one `opencode serve` per wake and driven over `@opencode/client`. Reason: the SDK runs only Anthropic models, while opencode runs any provider's. Providers stay Anthropic (API key or Claude subscription) and Bedrock for now; OpenAI and choosing a model in Settings come in follow-up PRs.
 
@@ -23,12 +32,12 @@ Gotchas and changes:
 - Model mapping: a Claude subscription runs `claude-agent/<tier>` (reports $0), an API key runs `anthropic/claude-<tier>-5-5`, and Bedrock runs the 5.5 model through the region's profile. `model_usage` is keyed by the tier's Anthropic id on every provider.
 - Compaction before a park is Velo's own and keeps #207's focus. A summary prompt runs, then the session is recreated under the same id from the summary. The summary waits in the session inbox, so the session store also keeps `pending`. Compaction drops step procedures and keeps findings.
 - Velo's config is applied last, repo `opencode.json` files are ignored, free models and session sharing are off, and the `question` tool is denied because it would hang a run. Repo instruction files that resolve outside the worktree are not loaded.
-- `velo-shell` keeps secrets out of agent commands by accident, not by force: the same uid can read /proc/<pid>/environ. Subagents may start subagents, bounded by the wake deadline. opencode's own `websearch` is denied, so [[web-search-for-agent-runs]] is the only search.
+- `velo-shell` keeps secrets out of agent commands by accident, not by force: the same uid can read /proc/<pid>/environ. Subagents may start subagents, bounded by the wake deadline. opencode's own `websearch` is denied, so [web-search-for-agent-runs](/decisions/web-search-for-agent-runs.md) is the only search.
 - Cutover (short downtime agreed): pause every agent Temporal Schedule, wait until nothing is RUNNING, merge, wait for both `deploy-api` and `deploy-agent`, smoke-test an API-key run, a Bedrock run and a park-and-wake run, then unpause. A run started while only one deploy has finished can lose its transcript.
 - Open after merge: Bedrock 5.5 is unverified on a live account (the only key at hand was rejected by AWS, on main too). To verify, set Amazon Bedrock with a valid ABSK key in eu-central-1 in Settings > Model on an account with Claude 5.5 access, and remove any Claude Code token because it outranks Bedrock. Expect COMPLETED, `model_usage` keyed `claude-<tier>-5-5` and non-zero cost. Also check eu-west-2, which may not be a source region for the `eu.` profiles. The emulated amd64 smoke test passed.
 - Client and server versions differ: `@opencode/client` is at 2.6.4 while the image's `opencode` stays pinned at 2.4.1 (`OPENCODE_VERSION`). Every client call the agent makes (model and skill lists, session create, synthetic, inbox list and cancel, a steered prompt, interrupt, wait, export, import, remove, the event stream) was run against a local 2.4.1 server and worked. No real model turn ran there, so the text and tool events of a live run under this pairing were untested, and the real-run check of the Smoke Test agent on the rebuilt `velo-agent` image was left unchecked at merge.
 
-See [[velo-agents-for-ticket-work]] for how agents are used.
+See [velo-agents-for-ticket-work](/decisions/velo-agents-for-ticket-work.md) for how agents are used.
 
 ## Timeline
 - 2026-11-30: Created from the PR description. Head pushed from 90f190e to c8216ba; the push diff was not read (nturov-codo-tech pushed; PR author shahafa, [veloworkai/velo#230](https://github.com/veloworkai/velo/pull/230)).

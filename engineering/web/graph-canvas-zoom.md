@@ -1,10 +1,18 @@
 ---
-id: graph-canvas-zoom
+type: System
 title: "Graph canvas zoom: crisp at rest, cheap per step"
-tags: [frontend, graph, performance, gotcha]
-updated: 2026-12-01
+description: The graph canvas (app/shared/components/graph) is shared by the agent builder, a run's graph and Memory, so a change to its zoom reaches all three.
+tags:
+  - frontend
+  - graph
+  - performance
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-01
 sources:
-  - https://github.com/veloworkai/velo/pull/249
+  - resource: https://github.com/veloworkai/velo/pull/249
+    title: veloworkai/velo#249
 ---
 The graph canvas (`app/shared/components/graph`) is shared by the agent builder, a run's graph and Memory, so a change to its zoom reaches all three.
 

@@ -1,11 +1,20 @@
 ---
-id: connector-webhook-health
-title: "Connector webhook health on cards"
-tags: [connectors, webhooks, events, architecture]
-updated: 2026-12-13
+type: System
+title: Connector webhook health on cards
+description: "As of PR #268 (merged to main 2026-12-11), Velo cannot ask most vendors which event types a customer subscribed a webhook to, so it records what arrives and shows it on the connector card (last webhook received, in the footer) and in the…"
+tags:
+  - connectors
+  - webhooks
+  - events
+  - architecture
+generated:
+  by: process:velo-librarian
+  at: 2026-12-13
 sources:
-  - https://github.com/veloworkai/velo/pull/270
-  - https://github.com/veloworkai/velo/pull/268
+  - resource: https://github.com/veloworkai/velo/pull/270
+    title: veloworkai/velo#270
+  - resource: https://github.com/veloworkai/velo/pull/268
+    title: veloworkai/velo#268
 ---
 As of PR #268 (merged to `main` 2026-12-11), Velo cannot ask most vendors which event types a customer subscribed a webhook to, so it records what arrives and shows it on the connector card (last webhook received, in the footer) and in the drawer's Webhook section (event types seen, plus any hints). The record is three columns on `connections`: `webhook_last_received_at`, `webhook_event_types` (type → last time) and `webhook_tracking_since`. They are columns, not metadata, because metadata is rebuilt on every refresh and install and the webhook path writes far more often.
 
@@ -17,7 +26,7 @@ As of PR #268 (merged to `main` 2026-12-11), Velo cannot ask most vendors which 
 - Every hint is informational: a quiet org and a misconfigured endpoint look the same from here. None appears after a long silence once something has arrived.
 - A reconnect clears the record and restarts tracking, since it may be a new endpoint or secret.
 
-Related: [[connector-events-unavailable]], [[incident-io-connector]], [[google-cloud-connector]].
+Related: [connector-events-unavailable](/engineering/api/connector-events-unavailable.md), [incident-io-connector](/engineering/api/incident-io-connector.md), [google-cloud-connector](/engineering/api/google-cloud-connector.md).
 
 ## Timeline
 - 2026-12-11: PR #268 proposes webhook health on connector cards, with the three columns and `webhookExpectations` (nturov-codo-tech, [veloworkai/velo#268](https://github.com/veloworkai/velo/pull/268)).

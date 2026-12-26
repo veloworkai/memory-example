@@ -1,10 +1,18 @@
 ---
-id: open-bot-avatar-0-5-gotchas
+type: System
 title: "open-bot-avatar 0.5: imported materials, and destroy() blanks the canvas"
-tags: [frontend, gotcha, dependencies, agents]
-updated: 2026-12-06
+description: Two behaviour changes in open-bot-avatar 0.5 (the bot avatars shown in the Runs list, the agent builder and the Look detail) bit the upgrade.
+tags:
+  - frontend
+  - gotcha
+  - dependencies
+  - agents
+generated:
+  by: process:velo-librarian
+  at: 2026-12-06
 sources:
-  - https://github.com/veloworkai/velo/pull/263
+  - resource: https://github.com/veloworkai/velo/pull/263
+    title: veloworkai/velo#263
 ---
 Two behaviour changes in open-bot-avatar 0.5 (the bot avatars shown in the Runs list, the agent builder and the Look detail) bit the upgrade.
 

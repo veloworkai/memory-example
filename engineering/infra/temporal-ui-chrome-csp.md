@@ -1,10 +1,17 @@
 ---
-id: temporal-ui-chrome-csp
-title: "Temporal UI blank in Chrome 158+ (fixed by 2.58.1)"
-tags: [infra, temporal, gotcha]
-updated: 2026-12-05
+type: System
+title: Temporal UI blank in Chrome 158+ (fixed by 2.58.1)
+description: The Temporal operator UI (http://temporal.velo.internal:8080) rendered a blank page in Chrome 158+ on temporalio/ui 2.55.0.
+tags:
+  - infra
+  - temporal
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-05
 sources:
-  - https://github.com/veloworkai/velo/pull/256
+  - resource: https://github.com/veloworkai/velo/pull/256
+    title: veloworkai/velo#256
 ---
 The Temporal operator UI (http://temporal.velo.internal:8080) rendered a blank page in Chrome 158+ on `temporalio/ui` 2.55.0. The UI ships its own CSP meta tag, `script-src 'strict-dynamic'` plus the hash of its inline SvelteKit bootstrap. The bootstrap's `import()` of the app inherits "parser-inserted", which `'strict-dynamic'` admits only with a nonce. It used to slip through via `modulepreload`, a CSP bypass Chromium closed in 158. Our server sent what 2.55.0 intends, so the page was broken, not our config. The upstream issue is temporalio/ui#4125 and the fix is temporalio/ui#4126 (`'self'` instead of `'strict-dynamic'`). 2.58.1 is the first release with it. The image tag is set in `infra/modules/temporal/variables.tf`.
 

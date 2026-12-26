@@ -1,11 +1,19 @@
 ---
-id: posthog-connector
-title: "PostHog connector"
-tags: [posthog, connectors, oauth, architecture]
-updated: 2026-12-12
+type: System
+title: PostHog connector
+description: "The PostHog connector is live: PR #267 merged to main on 2026-12-10."
+tags:
+  - posthog
+  - connectors
+  - oauth
+  - architecture
+generated:
+  by: process:velo-librarian
+  at: 2026-12-12
 sources:
-  - https://github.com/veloworkai/velo/commit/ae2d6ee4a34346e9bf79bb73a5e6bee6a81ebdc3
-  - https://github.com/veloworkai/velo/pull/267
+  - resource: https://github.com/veloworkai/velo/commit/ae2d6ee4a34346e9bf79bb73a5e6bee6a81ebdc3
+  - resource: https://github.com/veloworkai/velo/pull/267
+    title: veloworkai/velo#267
 ---
 The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read a project's data through nine MCP tools, and PostHog error tracking can start an agent. It is seeded as a `connectors` row (`posthog`, category `observability`, `LIVE`) and is not behind a feature flag.
 
@@ -15,7 +23,7 @@ The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read
 
 **Scoping.** The grant is project-scoped (`required_access_level=project`). Every project-scoped tool takes a `project_id` and refuses one outside the grant.
 
-**Two OAuth clients, one per purpose and region.** Velo registers a base client and an optional alerts client that adds `hog_function:write`. The alerts client is registered in each region directly, and its consent, token exchange and revoke go to the connection's own region host. Gotcha: the proxy forwards a revoke with the wrong region's secret, so it cannot revoke a token for a client it registered. The alerts token is a one-time grant, held in memory for one callback and revoked afterwards. See [[posthog-alerts-setup-flow]].
+**Two OAuth clients, one per purpose and region.** Velo registers a base client and an optional alerts client that adds `hog_function:write`. The alerts client is registered in each region directly, and its consent, token exchange and revoke go to the connection's own region host. Gotcha: the proxy forwards a revoke with the wrong region's secret, so it cannot revoke a token for a client it registered. The alerts token is a one-time grant, held in memory for one callback and revoked afterwards. See [posthog-alerts-setup-flow](/engineering/api/posthog-alerts-setup-flow.md).
 
 **Events.** Error-tracking alerts reach `POST /webhooks/posthog?organizationId=<org>`; there is one destination per project and one URL per org. Three events are emitted: `errorIssueCreated`, `errorIssueReopened` and `errorIssueSpiking` (from `$error_tracking_issue_created`, `_reopened` and `_spiking`). Any other event is acknowledged and ignored, and only a projection of the payload is emitted, so flattened `$exception` properties never reach `agent_events`. The dedup key is `posthog:<project>:<event.uuid>`, which survives PostHog's retries. All three events are `informative: false`, because anyone who can make the customer's app throw writes an issue's name, so the prompt treats it as data.
 
@@ -23,7 +31,7 @@ The PostHog connector is live: PR #267 merged to main on 2026-12-10. Agents read
 
 **Gotcha: a just-opened issue can read empty.** `get_error_issue` on an issue that just opened can come back with no events for up to a minute, because PostHog raises the alert before its exception is queryable. The tool's own description tells the agent to wait and call again before concluding the issue has no stack.
 
-Related: [[posthog-setup]], [[posthog-refresh-token-rotation]], [[posthog-webhook-signing-secrets]], [[posthog-events-delivery-visibility]], [[posthog-disconnect-leaves-destinations]], [[posthog-error-issue-tool-cannot-reopen]], [[posthog-read-sanitization]], [[posthog-alerts-setup-flow]], [[connector-events-unavailable]].
+Related: [posthog-setup](/ops/posthog-setup.md), [posthog-refresh-token-rotation](/engineering/api/posthog-refresh-token-rotation.md), [posthog-webhook-signing-secrets](/engineering/api/posthog-webhook-signing-secrets.md), [posthog-events-delivery-visibility](/engineering/api/posthog-events-delivery-visibility.md), [posthog-disconnect-leaves-destinations](/engineering/api/posthog-disconnect-leaves-destinations.md), [posthog-error-issue-tool-cannot-reopen](/decisions/posthog-error-issue-tool-cannot-reopen.md), [posthog-read-sanitization](/engineering/api/posthog-read-sanitization.md), [posthog-alerts-setup-flow](/engineering/api/posthog-alerts-setup-flow.md), [connector-events-unavailable](/engineering/api/connector-events-unavailable.md).
 
 ## Timeline
 - 2026-12-09: PR #267 opened proposing the PostHog connector (OAuth+PKCE, region resolution, base and alerts clients) (Nikita Turov / nturov-codo-tech, [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).

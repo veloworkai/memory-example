@@ -1,12 +1,21 @@
 ---
-id: github-connector-installation-resolution
+type: System
 title: "GitHub connector: choosing which installation to connect"
-tags: [github, connectors, oauth, gotcha]
-updated: 2026-12-13
+description: A GitHub connection's externalAccountId is the GitHub App installation id (buildExchangeInstallationResult sets it to String(data.id) from GET /app/installations/{id}).
+tags:
+  - github
+  - connectors
+  - oauth
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-13
 sources:
-  - https://github.com/veloworkai/velo/pull/269
-  - https://github.com/veloworkai/velo/pull/269#issuecomment-7673891730
-  - https://github.com/veloworkai/velo/commit/e8002f82c03f8a7a0a33b3dbaa3d7af476821137
+  - resource: https://github.com/veloworkai/velo/pull/269
+    title: veloworkai/velo#269
+  - resource: https://github.com/veloworkai/velo/pull/269#issuecomment-7673891730
+    title: veloworkai/velo#269
+  - resource: https://github.com/veloworkai/velo/commit/e8002f82c03f8a7a0a33b3dbaa3d7af476821137
 ---
 A GitHub connection's `externalAccountId` is the GitHub App installation id (`buildExchangeInstallationResult` sets it to `String(data.id)` from `GET /app/installations/{id}`). One installation may be connected to several Velo orgs on purpose: webhooks fan out per org through `findOrganizationsByExternalAccount`, so a unique constraint on the installation would break that.
 
@@ -22,7 +31,7 @@ A GitHub connection's `externalAccountId` is the GitHub App installation id (`bu
 
 **Known open issue (not fixed by #269): approver is not the requester.** When an org owner approves the install request, GitHub's callback carries `code` + `installation_id`, but the `code` belongs to the approver. `recoverStatelessInstall` looks up the pending request by that GitHub user (`findPendingInstallRequestByGithubUser`), finds none because the request belongs to the requester, and returns `invalid_state`. The install is not attached to a Velo org until the requester clicks Connect again, which is the path #269 fixes.
 
-Related: [[connector-webhook-health]], [[posthog-connector]].
+Related: [connector-webhook-health](/engineering/api/connector-webhook-health.md), [posthog-connector](/engineering/api/posthog-connector.md).
 
 ## Timeline
 - 2026-12-13: PR #269 opened to connect the one installation no other Velo org holds; documents the symptom, cause, proposed rule and the known approver-not-requester follow-up (qballer, [veloworkai/velo#269](https://github.com/veloworkai/velo/pull/269)).

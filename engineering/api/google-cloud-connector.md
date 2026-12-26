@@ -1,10 +1,19 @@
 ---
-id: google-cloud-connector
+type: System
 title: "Google Cloud connector: impersonation chain, read-only tools, alert webhook"
-tags: [google-cloud, connectors, webhooks, security, architecture]
-updated: 2026-12-13
+description: "As of PR #270 (merged to main 2026-12-13), Velo has a read-only Google Cloud connector (google_cloud)."
+tags:
+  - google-cloud
+  - connectors
+  - webhooks
+  - security
+  - architecture
+generated:
+  by: process:velo-librarian
+  at: 2026-12-13
 sources:
-  - https://github.com/veloworkai/velo/pull/270
+  - resource: https://github.com/veloworkai/velo/pull/270
+    title: veloworkai/velo#270
 ---
 As of PR #270 (merged to `main` 2026-12-13), Velo has a read-only Google Cloud connector (`google_cloud`). Agents can read Cloud Monitoring alerts and alerting policies and Cloud Run, BigQuery and Cloud SQL logs, plus any Cloud Logging query, and an alert can start an agent. It is seeded as a `connectors` row by the idempotent migration `20261213065055_seed_google_cloud` (`LIVE`). There is no feature flag: it shows to every org and `CONNECTOR_FEATURE_FLAGS` is left empty (the first commit's subject mentions a flag, a later commit removed it). A deployment without the root credential shows the generic "Connector unavailable", and the api log says what the operator must add.
 
@@ -13,9 +22,9 @@ As of PR #270 (merged to `main` 2026-12-13), Velo has a read-only Google Cloud c
 - **Per-org principal:** `velo-<25 hex of sha256(orgId)>@<principal project>`. The name is derived from the org id, never stored, and the account is never deleted, so a reconnect lands on the same account and the customer's grant still holds.
 - **Tenant isolation:** another org typing the same customer service-account email cannot mint its token, because their chain runs through their own principal, which holds no grant.
 
-**Tools** (`list_projects`, `list_alerts`, `get_alert`, `list_alert_policies`, `get_alert_policy`, `cloud_run_logs`, `bigquery_logs`, `cloud_sql_logs`, `search_logs`) are all `effect: 'read'` (see [[mcp-tool-effect]]). Every tool refuses a `project_id` the connection was not given, before any call. Log filters are built server-side: values are quoted, clauses parenthesised, and the time window is always ANDed in (1h by default, capped at 7 days), so `search_logs` cannot widen the project or the window. Results are an allowlist projection with payloads cut at 4000 characters, and log payloads are kept out of the audit row (`auditRedact`).
+**Tools** (`list_projects`, `list_alerts`, `get_alert`, `list_alert_policies`, `get_alert_policy`, `cloud_run_logs`, `bigquery_logs`, `cloud_sql_logs`, `search_logs`) are all `effect: 'read'` (see [mcp-tool-effect](/engineering/api/mcp-tool-effect.md)). Every tool refuses a `project_id` the connection was not given, before any call. Log filters are built server-side: values are quoted, clauses parenthesised, and the time window is always ANDed in (1h by default, capped at 7 days), so `search_logs` cannot widen the project or the window. Results are an allowlist projection with payloads cut at 4000 characters, and log payloads are kept out of the audit row (`auditRedact`).
 
-**Alert trigger.** The customer adds a Cloud Monitoring Webhook notification channel pointing at `/webhooks/google_cloud?organizationId=…&auth_token=…` (Google's token authentication). `alertOpened` triggers an agent; `alertClosed` is drive-only. Both key a `ticket` artifact on the incident, so a close continues the run its open started. A delivery is accepted only with the org's secret (constant-time compare) and emitted only for a connected project; any other authentic delivery is acknowledged and dropped. `auth_token` is scrubbed from request logs (`shared/utils/log-scrub.ts`). The handler declares `customerEndpoint: true` and records `incident.<state>` deliveries for [[connector-webhook-health]].
+**Alert trigger.** The customer adds a Cloud Monitoring Webhook notification channel pointing at `/webhooks/google_cloud?organizationId=…&auth_token=…` (Google's token authentication). `alertOpened` triggers an agent; `alertClosed` is drive-only. Both key a `ticket` artifact on the incident, so a close continues the run its open started. A delivery is accepted only with the org's secret (constant-time compare) and emitted only for a connected project; any other authentic delivery is acknowledged and dropped. `auth_token` is scrubbed from request logs (`shared/utils/log-scrub.ts`). The handler declares `customerEndpoint: true` and records `incident.<state>` deliveries for [connector-webhook-health](/engineering/api/connector-webhook-health.md).
 
 **Before production.** Set up the workload identity federation config for `GOOGLE_CLOUD_ROOT_CREDENTIALS` and the principal project; the steps are in `docs/infrastructure-aws.md` and `prerequisites.md § Google Cloud`. The PR has no infra code changes.
 

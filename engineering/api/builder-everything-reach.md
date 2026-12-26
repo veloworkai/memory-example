@@ -1,12 +1,23 @@
 ---
-id: builder-everything-reach
-title: "The builder's \"Everything\" reach is stored as no pick"
-tags: [agents, builder, connectors, credentials, gotcha]
-updated: 2026-12-18
+type: System
+title: The builder's "Everything" reach is stored as no pick
+description: In the agent builder, a connector with no resources picked means "reaches every resource, new ones included" and is shown as Everything.
+tags:
+  - agents
+  - builder
+  - connectors
+  - credentials
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-18
 sources:
-  - https://github.com/veloworkai/velo/pull/284
-  - https://github.com/veloworkai/velo/pull/280
-  - https://github.com/veloworkai/velo/pull/279
+  - resource: https://github.com/veloworkai/velo/pull/284
+    title: veloworkai/velo#284
+  - resource: https://github.com/veloworkai/velo/pull/280
+    title: veloworkai/velo#280
+  - resource: https://github.com/veloworkai/velo/pull/279
+    title: veloworkai/velo#279
 ---
 In the agent builder, a connector with no resources picked means "reaches every resource, new ones included" and is shown as **Everything**. Ticking every box is the same setting and is stored as none picked (`reachesEverything`). So none picked and all picked are one state in `definition.context`.
 
@@ -18,7 +29,7 @@ In the agent builder, a connector with no resources picked means "reaches every 
 
 **Checkouts stay explicit.** Under Everything a run still checks out only the repository its trigger is about, not every repository the connector reaches, because cloning every repo on each run would be slow. A run checks out only the repositories ticked in the checklist, and with every one ticked it checks out none but the trigger's. The checklist's info tip says so.
 
-Related: [[trigger-follows-agent-reach]] (the trigger's scope follows this reach), [[connector-resource-ids-in-agent-definitions]] (which id a definition names a resource by).
+Related: [trigger-follows-agent-reach](/engineering/api/trigger-follows-agent-reach.md) (the trigger's scope follows this reach), [connector-resource-ids-in-agent-definitions](/engineering/api/connector-resource-ids-in-agent-definitions.md) (which id a definition names a resource by).
 
 ## Timeline
 - 2026-12-18: PR #279 merged: the last ticked resource of a connector is disabled and cannot be unticked (shahafa / Shahaf Shaked, [veloworkai/velo#279](https://github.com/veloworkai/velo/pull/279)).
