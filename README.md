@@ -17,9 +17,8 @@ without a commit, and the commit message names the source.
 **Your notes live here and nowhere else.** Velo stores nothing about them — not
 their text, not their titles, not even their paths. It reads this repository when
 an agent asks a question and keeps the answer in memory for the length of a run.
-Velo writes three files of its own, all rebuilt from the notes: `index.md`, which lists
-every note, `agent-memories/index.md`, which lists what the agents learned, and
-`.velo/links.json`, an index of titles and links.
+Velo writes two kinds of file of its own, all rebuilt from the notes: an `index.md` in
+each folder, which lists its notes, and `.velo/links.json`, an index of titles and links.
 Delete the notes and Velo has nothing left to show.
 
 **Edit anything.** These are normal files in a normal repository: correct a note,
@@ -55,7 +54,44 @@ agent found it.
 ## The format
 
 This repository is an [Open Knowledge Format](https://okf.md) bundle: plain markdown with
-a little YAML, which any OKF tool can read. Start from `index.md` for the list of notes.
+a little YAML, which any OKF tool can read. Start from `index.md`: it
+links the index of every folder, and each of those lists its notes.
+
+A note looks like this:
+
+```markdown
+---
+type: Policy
+title: Deploy freeze policy
+description: No deploys after 16:00 Friday or during an announced freeze window.
+tags: [releases]
+generated:
+  by: process:velo-librarian
+  at: '2026-08-18'
+sources:
+  - resource: https://github.com/acme/api/pull/412
+    title: acme/api#412
+---
+
+No deploys after 16:00 Friday, or during a freeze window announced in #eng.
+Hotfixes are exempt with an approval from [on-call](/people/on-call.md).
+
+## Timeline
+- 2026-08-18: Extended the freeze to Fridays (Dana Kim, #eng).
+- 2026-06-02: Policy first stated in the release review (Omer Levi, [acme/api#412](https://github.com/acme/api/pull/412)).
+```
+
+- `type` is the one required key. `generated` says who last changed the note and when, not
+  when the facts happened. `sources` lists what the text rests on, newest first, at most 10.
+  Any other key you add is kept.
+- The text under the frontmatter says what is true now and is edited in place. Entries under
+  `## Timeline` are added, never rewritten.
+- To ask for a note, commit a title and a line with `status: draft`. An agent fills it in
+  when it finds the material, and removes the key.
+- Link a note by its path from the root of this repository, starting with `/`. When you move
+  a note, change the links to it too.
+- Update the note a topic already has rather than add a second one. A step-by-step procedure
+  or an incident belongs in `ops/`, not `policies/`.
 
 ## Reading it in Obsidian
 
@@ -66,6 +102,3 @@ both follow. Nothing extra is committed for it: there is no `.obsidian/` folder 
 repository, because Obsidian writes its own on first open and it is per-person
 workspace state rather than anything about your knowledge. Add it to your
 `.gitignore` if you would rather it stayed out of your commits.
-
-`memory.yml` beside this file is the full convention document: note anatomy, the
-frontmatter fields, and the rules the agents write by.
