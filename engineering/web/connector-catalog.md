@@ -1,14 +1,22 @@
 ---
-id: connector-catalog
+type: System
 title: "Connector catalog: categories, coming-soon rows and the /connectors fallback"
-tags: [connectors, frontend, api, catalog]
-updated: 2026-12-05
+description: The connector catalog is the connectors table, seeded by migrations (see api-database-drizzle).
+tags:
+  - connectors
+  - frontend
+  - api
+  - catalog
+generated:
+  by: process:velo-librarian
+  at: 2026-12-05
 sources:
-  - https://github.com/veloworkai/velo/pull/254
+  - resource: https://github.com/veloworkai/velo/pull/254
+    title: veloworkai/velo#254
 ---
-The connector catalog is the `connectors` table, seeded by migrations (see [[api-database-drizzle]]). `GET /connectors` builds its rows from that catalogue. A slug that no registry knows is listed with `authMethod: 'oauth'` and empty tools and events.
+The connector catalog is the `connectors` table, seeded by migrations (see [api-database-drizzle](/engineering/api/api-database-drizzle.md)). `GET /connectors` builds its rows from that catalogue. A slug that no registry knows is listed with `authMethod: 'oauth'` and empty tools and events.
 
-A coming-soon connector is only a seeded row (`marketplace_status` `COMING_SOON`) plus a blurb and a logo mark, with no connector, installer or event-handler code. The A–Z catalog shows "Coming soon" where Connect would be. Arena is the existing example (see [[custom-connector-add]]). Blurb rules: [[connector-blurbs]].
+A coming-soon connector is only a seeded row (`marketplace_status` `COMING_SOON`) plus a blurb and a logo mark, with no connector, installer or event-handler code. The A–Z catalog shows "Coming soon" where Connect would be. Arena is the existing example (see [custom-connector-add](/engineering/web/custom-connector-add.md)). Blurb rules: [connector-blurbs](/engineering/web/connector-blurbs.md).
 
 Shelves are the `ConnectorCategory` union in `packages/shared/src/types/connectors.ts`, with labels in `packages/frontend/app/connectors/utils/categoryLabel.ts`.
 

@@ -1,10 +1,19 @@
 ---
-id: overview-month-forecast
+type: System
 title: "Overview: the month-end spend forecast (GET /overview `month`)"
-tags: [overview, api, platform-api, spend, gotcha]
-updated: 2026-12-18
+description: GET /overview returns a month object, { costUsd, forecastUsd, previousCostUsd }, for the calendar month in the viewer's time zone, whatever date range is picked.
+tags:
+  - overview
+  - api
+  - platform-api
+  - spend
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-18
 sources:
-  - https://github.com/veloworkai/velo/pull/287
+  - resource: https://github.com/veloworkai/velo/pull/287
+    title: veloworkai/velo#287
 ---
 `GET /overview` returns a `month` object, `{ costUsd, forecastUsd, previousCostUsd }`, for the calendar month in the viewer's time zone, **whatever date range is picked**. It uses the same run set and access scope as every other Overview figure (`spendSql`, `monthBounds`), and leaves out refused wakes, runs after now and other orgs' runs. The platform API's Overview schema documents `month`.
 

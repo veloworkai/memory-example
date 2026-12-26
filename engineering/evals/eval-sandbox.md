@@ -1,12 +1,20 @@
 ---
-id: eval-sandbox
+type: System
 title: "Eval sandbox: what a test run records, replays and refuses"
-tags: [evals, mcp, gotcha, security]
-updated: 2026-12-13
+description: "Per PR #261 (merged 2026-12-13), test runs (agent-evals-overview) call tools through the MCP sandbox EVAL_SANDBOX."
+tags:
+  - evals
+  - mcp
+  - gotcha
+  - security
+generated:
+  by: process:velo-librarian
+  at: 2026-12-13
 sources:
-  - https://github.com/veloworkai/velo/pull/261
+  - resource: https://github.com/veloworkai/velo/pull/261
+    title: veloworkai/velo#261
 ---
-Per PR #261 (merged 2026-12-13), test runs ([[agent-evals-overview]]) call tools through the MCP sandbox `EVAL_SANDBOX`. The MCP adapter routes every call of a sandboxed principal (set from the instance's `kind`) through it, and a sandboxed call with no sandbox bound is refused, so a process that forgot the module fails closed.
+Per PR #261 (merged 2026-12-13), test runs ([agent-evals-overview](/engineering/evals/agent-evals-overview.md)) call tools through the MCP sandbox `EVAL_SANDBOX`. The MCP adapter routes every call of a sandboxed principal (set from the instance's `kind`) through it, and a sandboxed call with no sandbox bound is refused, so a process that forgot the module fails closed.
 
 What it does with each call:
 - `workflow.*` and `runs.*` are sent: they move or read the test run itself.

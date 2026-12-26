@@ -1,10 +1,17 @@
 ---
-id: solar-icon-gotchas
-title: "Solar icon gotchas (close X size, hollow menu dots)"
-tags: [frontend, icons, gotcha]
-updated: 2026-12-18
+type: System
+title: Solar icon gotchas (close X size, hollow menu dots)
+description: The frontend's icons come from Solar (@solar-icons/react/linear).
+tags:
+  - frontend
+  - icons
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-18
 sources:
-  - https://github.com/veloworkai/velo/pull/288
+  - resource: https://github.com/veloworkai/velo/pull/288
+    title: veloworkai/velo#288
 ---
 The frontend's icons come from Solar (`@solar-icons/react/linear`). Two glyphs misread next to their neighbours.
 

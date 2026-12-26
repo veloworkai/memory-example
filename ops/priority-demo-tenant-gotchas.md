@@ -1,12 +1,20 @@
 ---
-id: priority-demo-tenant-gotchas
+type: Runbook
 title: "Driving the Priority demo tenant: what bites"
-tags: [priority, demo, gotcha, runbook]
-updated: 2026-12-20
+description: From docs/manufacturing-demo/ in veloworkai/velo#300 (open, unmerged when recorded).
+tags:
+  - priority
+  - demo
+  - gotcha
+  - runbook
+generated:
+  by: process:velo-librarian
+  at: 2026-12-20
 sources:
-  - https://github.com/veloworkai/velo/pull/300
+  - resource: https://github.com/veloworkai/velo/pull/300
+    title: veloworkai/velo#300
 ---
-From `docs/manufacturing-demo/` in veloworkai/velo#300 (open, unmerged when recorded). Things that bite when driving the live Priority UI for the manufacturing demo (see [[priority-connector]] for why it is staged):
+From `docs/manufacturing-demo/` in veloworkai/velo#300 (open, unmerged when recorded). Things that bite when driving the live Priority UI for the manufacturing demo (see [priority-connector](/engineering/api/priority-connector.md) for why it is staged):
 
 - **Hebrew cannot be typed into a Priority field through the browser extension.** Latin goes in; Hebrew loses leading characters or the whole string, and setting the value with JavaScript does not hold either (GWT reads its own model back on focus). So every Priority record stays Latin; the Hebrew lives in the correspondence the seed writes.
 - **The part lookup takes Enter.** Type the full part number and press Enter, and the single match is chosen with no dropdown click.

@@ -1,12 +1,21 @@
 ---
-id: posthog-refresh-token-rotation
-title: "PostHog refresh token rotation"
-tags: [posthog, connectors, oauth, gotcha]
-updated: 2026-12-10
+type: System
+title: PostHog refresh token rotation
+description: PostHog rotates the refresh token on every use and retires the old one after a short grace.
+tags:
+  - posthog
+  - connectors
+  - oauth
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-10
 sources:
-  - https://github.com/veloworkai/velo/pull/267
-  - https://github.com/veloworkai/velo/pull/267#issuecomment-7554206315
-  - https://github.com/veloworkai/velo/commit/863570f924201f423ecc63b8162f5cd771e91240
+  - resource: https://github.com/veloworkai/velo/pull/267
+    title: veloworkai/velo#267
+  - resource: https://github.com/veloworkai/velo/pull/267#issuecomment-7554206315
+    title: veloworkai/velo#267
+  - resource: https://github.com/veloworkai/velo/commit/863570f924201f423ecc63b8162f5cd771e91240
 ---
 PostHog rotates the refresh token on every use and retires the old one after a short grace. Reusing a retired one revokes the whole grant. The API and the worker are separate processes and both reach the token (tool calls, and the 30-minute refresh sweep), so a plain refresh in either one can lose the connection.
 
@@ -14,7 +23,7 @@ As shipped in PR #267 (merged 2026-12-10), `PostHogTokenService.refresh` takes t
 
 Known caveat: Velo's review bot left an open medium finding on the PR. If all three writes fail, the old refresh token is retired and the new one is lost, so the grant is lost and the person must sign in again. The PR's recorded state at merge shows no fix for it.
 
-See [[posthog-connector]].
+See [posthog-connector](/engineering/api/posthog-connector.md).
 
 ## Timeline
 - 2026-12-09: PR #267 added the lock and the rotated-pair write; the push added two retries and the sign-in-again error. The review bot flagged the all-writes-fail case as an open medium finding (Nikita Turov / nturov-codo-tech, [commit 863570f9](https://github.com/veloworkai/velo/commit/863570f924201f423ecc63b8162f5cd771e91240), [veloworkai/velo#267](https://github.com/veloworkai/velo/pull/267)).

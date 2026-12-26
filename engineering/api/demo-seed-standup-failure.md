@@ -1,10 +1,18 @@
 ---
-id: demo-seed-standup-failure
+type: System
 title: "Demo seed: one failed Standup Digest a month, on a weekday"
-tags: [demo-seed, overview, gotcha, testing]
-updated: 2026-12-01
+description: The demo seed (packages/api/src/demo-seed/seed/scenarios-standup.ts) schedules one Standup Digest per weekday and fails exactly one a month, so the Overview's "Needs attention" card has a failed run to show.
+tags:
+  - demo-seed
+  - overview
+  - gotcha
+  - testing
+generated:
+  by: process:velo-librarian
+  at: 2026-12-01
 sources:
-  - https://github.com/veloworkai/velo/pull/251
+  - resource: https://github.com/veloworkai/velo/pull/251
+    title: veloworkai/velo#251
 ---
 The demo seed (`packages/api/src/demo-seed/seed/scenarios-standup.ts`) schedules one Standup Digest per weekday and fails exactly one a month, so the Overview's "Needs attention" card has a failed run to show. The failure falls on the first weekday occurrence from `FAILS_DAYS_AGO = 9` days into each 30-day stretch. It was once pinned to the exact day `daysAgo % 30 === 9`; that day is a weekend some days of the week, when no digest runs, so the failure vanished from the list. A seed test (`seed-org.test.ts`) now seeds on each of 7 weekdays and asserts one failed digest per month, the latest within the last 30 days.
 

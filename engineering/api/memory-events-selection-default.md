@@ -1,10 +1,18 @@
 ---
-id: memory-events-selection-default
+type: System
 title: "Memory's events setting: no selection follows every useful event"
-tags: [memory, librarian, events, settings]
-updated: 2026-12-18
+description: In Settings > Memory > Events an org picks which events Memory collects.
+tags:
+  - memory
+  - librarian
+  - events
+  - settings
+generated:
+  by: process:velo-librarian
+  at: 2026-12-18
 sources:
-  - https://github.com/veloworkai/velo/pull/285
+  - resource: https://github.com/veloworkai/velo/pull/285
+    title: veloworkai/velo#285
 ---
 In Settings > Memory > Events an org picks which events Memory collects. The default is no stored selection (`null`), and that means the org follows every useful event, including events of a connector connected later. Any other save stores the explicit list of picked events as it is, and that list does not pick up a connector connected later.
 
@@ -12,7 +20,7 @@ In Settings > Memory > Events an org picks which events Memory collects. The def
 
 **Saving everything ticked stores `null`.** Saving with every event ticked and none narrowed to particular channels or repos stores `null`, the default, not a list. The org then follows every useful event again, as the old button did. Any other save stores the list as before.
 
-Related: [[memory-collecting-skips-bots]] (the other Collecting setting, bot-written events).
+Related: [memory-collecting-skips-bots](/engineering/api/memory-collecting-skips-bots.md) (the other Collecting setting, bot-written events).
 
 ## Timeline
 - 2026-12-18: The default and the button's behaviour described in the description of PR #285, which proposes replacing the button with Select all (ticks everything, saves nothing; saving everything ticked and none narrowed to channels or repos stores `null`); the PR was open at the time of writing, so the button may since have changed (shahafa / Shahaf Shaked, [veloworkai/velo#285](https://github.com/veloworkai/velo/pull/285)).

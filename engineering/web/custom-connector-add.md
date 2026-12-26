@@ -1,11 +1,18 @@
 ---
-id: custom-connector-add
-title: "Custom connector Add goes to hello@velowork.io"
-tags: [connectors, frontend]
-updated: 2026-11-30
+type: System
+title: Custom connector Add goes to hello@velowork.io
+description: The Connectors catalog ends with a custom-connector box.
+tags:
+  - connectors
+  - frontend
+generated:
+  by: process:velo-librarian
+  at: 2026-11-30
 sources:
-  - https://github.com/veloworkai/velo/pull/247
-  - https://github.com/veloworkai/velo/pull/243
+  - resource: https://github.com/veloworkai/velo/pull/247
+    title: veloworkai/velo#247
+  - resource: https://github.com/veloworkai/velo/pull/243
+    title: veloworkai/velo#243
 ---
 The Connectors catalog ends with a custom-connector box. Its Add opens a `mailto:` to hello@velowork.io. This is on main: veloworkai/velo#247 took it from the unmerged #243, where it was first proposed.
 

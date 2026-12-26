@@ -1,12 +1,20 @@
 ---
-id: eval-draft-agent-row
-title: "A new agent's tests live on a hidden DRAFT agent row"
-tags: [evals, architecture, agents, data-model]
-updated: 2026-12-13
+type: System
+title: A new agent's tests live on a hidden DRAFT agent row
+description: "Per PR #261 (merged 2026-12-13), test cases belong to an agent (agent-evals-overview)."
+tags:
+  - evals
+  - architecture
+  - agents
+  - data-model
+generated:
+  by: process:velo-librarian
+  at: 2026-12-13
 sources:
-  - https://github.com/veloworkai/velo/pull/261
+  - resource: https://github.com/veloworkai/velo/pull/261
+    title: veloworkai/velo#261
 ---
-Per PR #261 (merged 2026-12-13), test cases belong to an agent ([[agent-evals-overview]]). A new agent has no row yet, so its first test creates one with `agents.kind = 'DRAFT'` and `enabled = false`. It is listed nowhere (`listAgents` and `requireRow` skip it) and matched by no trigger. The builder keeps its id as `draftAgentId`, and each later test updates the row's fields.
+Per PR #261 (merged 2026-12-13), test cases belong to an agent ([agent-evals-overview](/engineering/evals/agent-evals-overview.md)). A new agent has no row yet, so its first test creates one with `agents.kind = 'DRAFT'` and `enabled = false`. It is listed nowhere (`listAgents` and `requireRow` skip it) and matched by no trigger. The builder keeps its id as `draftAgentId`, and each later test updates the row's fields.
 
 Deploy sends `draftAgentId` on `POST /agents`, which promotes the row to `USER` (`packages/api/src/agents/draft-agent.ts`). The id stays, so the cases stay with it. If the deploy then fails, the row is demoted back to `DRAFT`. A draft that is never deployed stays as a hidden row, and deleting it is not offered. System agents are never tested (`eval-agent.ts` refuses them).
 

@@ -1,12 +1,20 @@
 ---
-id: data-table-computed-values
+type: System
 title: "Data-table computed values: filterable with eq/ne only"
-tags: [api, data-table, convention, gotcha]
-updated: 2026-12-01
+description: GET /tables/:key serves any table in DATA_TABLE_REGISTRY.
+tags:
+  - api
+  - data-table
+  - convention
+  - gotcha
+generated:
+  by: process:velo-librarian
+  at: 2026-12-01
 sources:
-  - https://github.com/veloworkai/velo/pull/250
+  - resource: https://github.com/veloworkai/velo/pull/250
+    title: veloworkai/velo#250
 ---
-`GET /tables/:key` serves any table in `DATA_TABLE_REGISTRY`. A definition may carry `computed` values: boolean SQL expressions over the table's own row for a fact no column stores. The `runs` table has two: `awaitingMessage` (`AWAITING_MESSAGE_SQL`, an `EXISTS` over the instance's open run row) and `archived` (`ARCHIVED_INSTANCE_SQL`, see [[run-archive-state]]).
+`GET /tables/:key` serves any table in `DATA_TABLE_REGISTRY`. A definition may carry `computed` values: boolean SQL expressions over the table's own row for a fact no column stores. The `runs` table has two: `awaitingMessage` (`AWAITING_MESSAGE_SQL`, an `EXISTS` over the instance's open run row) and `archived` (`ARCHIVED_INSTANCE_SQL`, see [run-archive-state](/engineering/api/run-archive-state.md)).
 
 Rules for every computed value:
 - It rides on every returned row under its name, typed `boolean`.

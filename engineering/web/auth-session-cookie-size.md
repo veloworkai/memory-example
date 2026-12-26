@@ -1,12 +1,21 @@
 ---
-id: auth-session-cookie-size
-title: "Sign-in session cookie must stay under 4096 bytes"
-tags: [frontend, auth, gotcha, workos]
-updated: 2026-12-02
+type: System
+title: Sign-in session cookie must stay under 4096 bytes
+description: The web app's sign-in session cookie (wos-session, AuthKit's session) must stay under the browser's 4096-byte limit.
+tags:
+  - frontend
+  - auth
+  - gotcha
+  - workos
+generated:
+  by: process:velo-librarian
+  at: 2026-12-02
 sources:
-  - https://github.com/veloworkai/velo/pull/253
-  - https://github.com/veloworkai/velo/commit/0b895484c2849abe8fe5c8e726e68cb15cca10af
-  - https://github.com/veloworkai/velo/pull/252
+  - resource: https://github.com/veloworkai/velo/pull/253
+    title: veloworkai/velo#253
+  - resource: https://github.com/veloworkai/velo/commit/0b895484c2849abe8fe5c8e726e68cb15cca10af
+  - resource: https://github.com/veloworkai/velo/pull/252
+    title: veloworkai/velo#252
 ---
 The web app's sign-in session cookie (`wos-session`, AuthKit's session) must stay under the browser's 4096-byte limit. WorkOS puts every role permission and feature flag into the access token, so adding a permission grows the cookie. Adding `widgets:api-keys:manage` to the admin role pushed an admin's cookie to about 4,100 bytes, and sign-in then failed at `/callback` with `Cookie length will exceed browser maximum` (logged as `Length: 4104`). AuthKit's default storage (`createCookieSessionStorage`) wraps the sealed session in JSON, base64 and a second signature, and throws once one `Set-Cookie` passes 4096 characters, which leaves room for a seal of only about 2975 characters. An admin with a longer user record (for example a Google sign-in with a profile-picture URL) hits it first.
 
@@ -19,7 +28,7 @@ The cookie still grows with every permission and feature flag. The remedy if it 
 Gotchas:
 - AuthKit keeps the first storage it is given, and only `authkitLoader` and `authLoader` accept one, so both must pass the custom storage (the root loader and the `/callback` route do; #253 spelled it `authSessionOptions()`). `refreshSession`, `signOut`, `withAuth` and `switchToOrganization` read that storage and throw if neither loader has run in the process yet. A running dev server picks a storage change up only on restart.
 - Cookies on `localhost` ignore the port, so two local checkouts share one sign-in cookie (stated in #253).
-- Deploy order: #252 asked for it to be deployed before granting `widgets:api-keys:manage` in production: [[runbook-enable-platform-api]]. Related: [[platform-api]]. (conflicting reports — see timeline: #253 says the Admin role already gained three `widgets:*:manage` permissions in staging and production on 2026-12-01.)
+- Deploy order: #252 asked for it to be deployed before granting `widgets:api-keys:manage` in production: [runbook-enable-platform-api](/ops/runbook-enable-platform-api.md). Related: [platform-api](/engineering/api/platform-api.md). (conflicting reports — see timeline: #253 says the Admin role already gained three `widgets:*:manage` permissions in staging and production on 2026-12-01.)
 
 ## Timeline
 - 2026-12-01: Cookie overflow found with `widgets:api-keys:manage` and fixed by storing the bare AuthKit seal (Shahaf Shaked, [commit 0b89548](https://github.com/veloworkai/velo/commit/0b895484c2849abe8fe5c8e726e68cb15cca10af), [veloworkai/velo#252](https://github.com/veloworkai/velo/pull/252), PR still open).
